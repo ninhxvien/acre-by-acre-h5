@@ -177,9 +177,29 @@ async function boot() {
     return player.settings[key];
   }
 
+  const appFrame = document.querySelector('#app-frame');
+  const TAB_LIST = ['shop', 'home', 'toys'];
   const TAB_ORDER = { shop: 0, home: 1, toys: 2 };
   const SLIDE_CLASSES = ['tab-slide-in-right', 'tab-slide-in-left', 'tab-slide-out-left', 'tab-slide-out-right'];
   let slideCleanupTimer = null;
+
+  function showFloatingToast(text, tone = '') {
+    if (!appFrame) return;
+    const t = document.createElement('div');
+    t.className = `ui-toast${tone ? ` is-${tone}` : ''}`;
+    t.textContent = text;
+    appFrame.append(t);
+    setTimeout(() => t.remove(), 1200);
+  }
+
+  function pulseResourcePill(kind) {
+    const sel = kind === 'lives' ? '.top-pill.is-lives' : '.top-pill.is-coins';
+    const pill = screens[activeScreen]?.querySelector(sel);
+    if (!pill) return;
+    pill.classList.remove('is-bump');
+    void pill.offsetWidth;
+    pill.classList.add('is-bump');
+  }
   let swipeStart = null;
 
   function clearSlideState() {
@@ -259,7 +279,7 @@ async function boot() {
       coins: player.coins,
       onRefill: () => {
         const res = buyShopItem(player, 'refill_lives');
-        if (res.ok) { player = res.player; persist(); audio.playSfx('coin'); renderMeta(); afterRefill?.(); }
+        if (res.ok) { player = res.player; persist(); audio.playSfx('coin'); renderMeta(); pulseResourcePill('lives'); showFloatingToast('Lives Full!'); afterRefill?.(); }
       },
       onOpenShop: () => showScreen('shop', { animate: true }),
     });
@@ -296,7 +316,7 @@ async function boot() {
             status: getDailyStatus(player),
             onClaim: () => {
               const r = claimDaily(player);
-              if (r.ok) { player = r.player; persist(); audio.playSfx('coin'); renderMeta(); }
+              if (r.ok) { player = r.player; persist(); audio.playSfx('coin'); renderMeta(); pulseResourcePill('coins'); showFloatingToast(`+${r.reward || 100} Coins`, 'gold'); }
             },
             onPlayDaily: () => startDailyField(),
           }),
@@ -312,7 +332,13 @@ async function boot() {
           ...common,
           onBuy: id => {
             const r = buyShopItem(player, id);
-            if (r.ok) { player = r.player; persist(); audio.playSfx('coin'); renderMeta(); }
+            if (r.ok) {
+              player = r.player; persist(); audio.playSfx('coin'); renderMeta();
+              const isLife = id === 'refill_lives' || id === 'unlimited_15m';
+              pulseResourcePill(isLife ? 'lives' : 'coins');
+              const msg = id === 'free_coins' ? `+${GAME_CONFIG.freeCoinAmount} Coins!` : id === 'refill_lives' ? 'Lives Full!' : '15m Unlimited!';
+              showFloatingToast(msg, id === 'free_coins' ? 'gold' : '');
+            }
           },
         },
       });
@@ -432,6 +458,27 @@ async function boot() {
     if (document.hidden && activeScreen === 'play' && !popups.isOpen()) openPause();
   });
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
+
+  // Horizontal swipe gesture between meta tabs (Shop <-> Home <-> Stages)
+  appFrame?.addEventListener('pointerdown', e => {
+    if (!(activeScreen in TAB_ORDER) || popups.isOpen()) return;
+    if (e.target.closest('button, input, dialog')) return;
+    swipeStart = { x: e.clientX, y: e.clientY, t: Date.now() };
+  });
+  appFrame?.addEventListener('pointerup', e => {
+    if (!swipeStart) return;
+    const dx = e.clientX - swipeStart.x;
+    const dy = e.clientY - swipeStart.y;
+    const dt = Date.now() - swipeStart.t;
+    swipeStart = null;
+    if (dt > 550 || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const idx = TAB_LIST.indexOf(activeScreen);
+    const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+    if (nextIdx >= 0 && nextIdx < TAB_LIST.length) {
+      audio.playSfx('uiClick');
+      showScreen(TAB_LIST[nextIdx], { animate: true });
+    }
+  });
 
   setInterval(() => {
     const now = Date.now();

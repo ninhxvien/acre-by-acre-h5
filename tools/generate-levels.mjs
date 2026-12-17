@@ -204,13 +204,25 @@ function safeInteriorPoints(poly, count, rng) {
   return pts;
 }
 
+// Matched [totalEnemies, spikeCount] pacing curve across Lv 1..100 (parity with original 10-chapter curve)
+const LEVEL_PACING_100 = [
+  [1,0],[1,0],[1,0],[1,0],[1,0],[1,1],[2,2],[1,0],[1,0],[2,0], // Lv 1-10
+  [1,0],[1,0],[3,2],[1,0],[1,0],[3,3],[3,2],[1,0],[1,0],[3,0], // Lv 11-20
+  [5,5],[1,0],[2,2],[1,0],[2,0],[1,0],[3,3],[3,3],[2,2],[2,1], // Lv 21-30
+  [1,0],[1,0],[6,6],[1,1],[2,0],[1,0],[1,0],[1,0],[1,0],[3,1], // Lv 31-40
+  [1,0],[1,0],[1,0],[1,0],[2,1],[1,0],[1,0],[1,0],[1,0],[2,1], // Lv 41-50
+  [3,2],[1,0],[1,0],[1,1],[2,0],[1,0],[1,0],[1,0],[5,5],[3,0], // Lv 51-60
+  [1,0],[1,0],[1,0],[1,0],[2,0],[1,0],[1,0],[1,0],[1,0],[2,0], // Lv 61-70
+  [1,0],[1,0],[2,0],[1,0],[2,0],[1,0],[1,0],[1,0],[1,0],[3,0], // Lv 71-80
+  [1,0],[2,0],[1,0],[1,0],[2,0],[1,0],[1,0],[1,0],[1,0],[2,0], // Lv 81-90
+  [1,0],[1,0],[1,0],[1,0],[2,1],[1,0],[1,0],[1,0],[1,0],[4,0], // Lv 91-100
+];
+
 function buildEnemyList(levelNum, poly, rng) {
-  // Sawtooth wave within each 10-level chapter:
-  // pos 1,6 = breather; pos 2-4,7-9 = ramp; pos 5 = HARD; pos 10 = VERY HARD / NIGHTMARE
   const pos = ((levelNum - 1) % 10) + 1;
   const chapter = Math.floor((levelNum - 1) / 10); // 0..9
 
-  // Unlock roster smoothly across all 100 levels so players experience ALL 18 kinds!
+  // Unlock roster smoothly across all 100 levels so players experience ALL 16 kinds!
   const roster = ['basic'];
   if (levelNum >= 6) roster.push('spike');
   if (levelNum >= 14) roster.push('baton');
@@ -220,7 +232,7 @@ function buildEnemyList(levelNum, poly, rng) {
   if (levelNum >= 36) roster.push('bounce');
   if (levelNum >= 42) roster.push('snake');
   if (levelNum >= 48) roster.push('chase');
-  if (levelNum >= 54) roster.push('orbit');
+  if (levelNum >= 55) roster.push('orbit');
   if (levelNum >= 60) roster.push('cannon');
   if (levelNum >= 66) roster.push('ghost');
   if (levelNum >= 72) roster.push('linkpair');
@@ -228,14 +240,9 @@ function buildEnemyList(levelNum, poly, rng) {
   if (levelNum >= 84) roster.push('conveyorCannon');
   if (levelNum >= 90) roster.push('charger');
 
-  // Enemy count follows original distribution (~60% 1-enemy, ~24% 2-enemy, ~12% 3-enemy, ~4% 4-enemy)
-  let count = 1;
-  if (levelNum >= 8 && (pos === 5 || pos === 8)) count = 2;
-  if (levelNum >= 15 && pos === 10) count = Math.min(4, 2 + Math.floor(chapter / 3));
-  if (levelNum >= 35 && (pos === 4 || pos === 9)) count = 2;
-  if (levelNum >= 65 && (pos === 5 || pos === 9)) count = 3;
-  if (levelNum === 100) count = 4;
-  if (pos === 1 && levelNum > 1) count = 1; // Breather level after every boss!
+  const activeRoster = roster.filter(k => k !== 'spike');
+  const [count, spikeCount] = LEVEL_PACING_100[(levelNum - 1) % LEVEL_PACING_100.length];
+  const moverCount = Math.max(0, count - spikeCount);
 
   const spots = safeInteriorPoints(poly, count + 1, rng);
   const baseSpeed = Math.min(0.245, 0.165 + chapter * 0.0065 + (pos === 10 ? 0.018 : pos === 5 ? 0.01 : 0));
@@ -243,22 +250,22 @@ function buildEnemyList(levelNum, poly, rng) {
   // Signature introduction level guarantees the newly unlocked mechanic appears front-and-center
   const introMap = {
     6: 'spike', 14: 'baton', 20: 'crawler', 26: 'conveyor', 30: 'webSpawner',
-    36: 'bounce', 42: 'snake', 48: 'chase', 54: 'orbit', 60: 'cannon',
+    36: 'bounce', 42: 'snake', 48: 'chase', 55: 'orbit', 60: 'cannon',
     66: 'ghost', 72: 'linkpair', 78: 'bigOrbit', 84: 'conveyorCannon', 90: 'charger',
   };
 
   const enemies = [];
   for (let i = 0; i < count; i++) {
     let kind;
-    if (i === 0 && introMap[levelNum]) {
+    if (i >= moverCount) {
+      kind = 'spike';
+    } else if (i === 0 && introMap[levelNum] && introMap[levelNum] !== 'spike') {
       kind = introMap[levelNum];
     } else if (i === 0 && pos === 10) {
       // Boss signature enemy from latest unlocked tier
-      kind = roster[roster.length - 1];
-    } else if (i === count - 1 && count >= 3 && rng() < 0.45) {
-      kind = 'spike';
+      kind = activeRoster[activeRoster.length - 1];
     } else {
-      const pool = roster.slice(Math.max(0, roster.length - 7));
+      const pool = activeRoster.slice(Math.max(0, activeRoster.length - 6));
       kind = pool[Math.floor(rng() * pool.length)];
     }
 
