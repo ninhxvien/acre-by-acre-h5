@@ -10,8 +10,8 @@
   --violet: #a864f7;
   --magenta: #e64998;
   --gold: #f5b935;
-  --ink: #f0f4ff;
-  --muted: #8f9fc9;
+  --ink: #f4f7ff;
+  --muted: #c2d0f2;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -202,7 +202,7 @@ button:active:not(:disabled) { transform: scale(0.95) translateY(1px); }
 .dock-tab {
   position: relative; padding: 7px 4px 6px; border-radius: 15px;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
-  color: #7c9ce0; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #acc4fa; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
 }
 .dock-tab.active {
   color: #f4d2ff;
@@ -243,7 +243,7 @@ button:active:not(:disabled) { transform: scale(0.95) translateY(1px); }
   box-shadow: 0 3px 0 #2e2a9e;
 }
 .shop-buy-btn.is-coin { background: linear-gradient(180deg, #fbbf24, #d97706); box-shadow: 0 3px 0 #92400e; }
-.shop-buy-btn:disabled { opacity: 0.42; box-shadow: none; cursor: default; }
+.shop-buy-btn:disabled { opacity: 0.62; box-shadow: none; cursor: default; }
 
 .seg-tabs {
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
@@ -274,7 +274,7 @@ button:active:not(:disabled) { transform: scale(0.95) translateY(1px); }
 .lvl-btn.done { background: linear-gradient(180deg, rgba(22, 163, 74, 0.32), rgba(16, 94, 58, 0.45)); border-color: #34d399; color: #a7f3d0; }
 .lvl-btn.done .lvl-star { color: #fbbf24; }
 .lvl-btn.current { background: linear-gradient(180deg, #b845f5, #7c3aed); border-color: #f0abfc; color: #fff; box-shadow: 0 3px 0 #4c1d95, 0 0 14px rgba(192, 38, 211, 0.42); }
-.lvl-btn.locked { opacity: 0.36; box-shadow: none; cursor: default; }
+.lvl-btn.locked { opacity: 0.56; box-shadow: none; cursor: default; color: #9db2e6; }
 
 /* Gameplay HUD (App Store clean eye-care layout) */
 .play-hud { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding-bottom: 4px; }
@@ -356,7 +356,7 @@ button:active:not(:disabled) { transform: scale(0.95) translateY(1px); }
 .boost-btn.retry { border-color: rgba(72, 180, 240, 0.45); color: #56d1f0; }
 .boost-btn.active { background: rgba(72, 210, 240, 0.2); box-shadow: 0 0 14px rgba(72, 210, 240, 0.4); }
 .boost-btn.violet.active { background: rgba(168, 100, 247, 0.24); box-shadow: 0 0 14px rgba(168, 100, 247, 0.4); }
-.boost-btn:disabled { opacity: 0.42; box-shadow: none; cursor: default; }
+.boost-btn:disabled { opacity: 0.62; box-shadow: none; cursor: default; }
 .boost-btn img { width: 29px; height: 29px; object-fit: contain; flex-shrink: 0; }
 .boost-meta { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .boost-meta strong { font-size: 11px; font-weight: 800; color: #f4f7ff; white-space: nowrap; }

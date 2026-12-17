@@ -1,15 +1,16 @@
 /**
- * Acre by Acre — 60/120 FPS Board Adapter (120 Hz fixed-timestep sim + input + loop).
+ * Acre by Acre — 60/120 FPS Board Adapter (120 Hz fixed-timestep sim + rich VFX triggers).
  */
 import { GAME_CONFIG } from './config.mjs';
 import { createAcreSim } from './core/acre-sim.mjs';
+import { polygonCentroid } from './core/polygon.mjs';
 import { renderAcreFrame } from './core/neon-render.mjs';
 
 const TAU = Math.PI * 2;
 const FIXED_DT = 1 / 120;
 const CONFETTI_INKS = [
-  ['#38ff6e', '#17b848'], ['#3bf5ff', '#1698d4'], ['#ffe436', '#d99e08'],
-  ['#ff2d9b', '#b8146b'], ['#c678ff', '#7b30d9'], ['#ff6b2b', '#c73614'], ['#ffffff', '#d8e8ff'],
+  ['#58d96e', '#22a644'], ['#48d2f0', '#188ec2'], ['#ebd14c', '#c99312'],
+  ['#ea4c9c', '#a81d66'], ['#b67ef2', '#7032c4'], ['#eb8442', '#bd4716'], ['#ffffff', '#d8e8ff'],
 ];
 
 export function createBoardAdapter({
@@ -24,11 +25,11 @@ export function createBoardAdapter({
   let mode = 'idle';
   let paused = false;
   let eyeCare = true;
-  let acc = 0, finishAge = 0, winNotified = false, shakeMag = 0, animTime = 0;
+  let acc = 0, finishAge = 0, winNotified = false, shakeMag = 0, damageFlash = 0, animTime = 0;
   let lastNow = performance.now(), frameStart = null, frameCount = 0, fps = 0, rafId = 0;
-  let destroyed = false, activePointerId = null;
+  let destroyed = false, activePointerId = null, trailTimer = 0, tipSparkTimer = 0;
 
-  const sparks = [], sweeps = [], confetti = [];
+  const sparks = [], sweeps = [], rings = [], callouts = [], playerTrail = [], confetti = [];
 
   function setupCtx(canvas, cw, ch) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -52,14 +53,20 @@ export function createBoardAdapter({
     ov = setupCtx(overlayCanvas, ovW, ovH);
   }
 
-  function spawnSparks(nx, ny, color, count = 18) {
-    const sx = fieldBox.x + nx * fieldBox.size;
-    const sy = fieldBox.y + ny * fieldBox.size;
+  const toX = nx => fieldBox.x + nx * fieldBox.size;
+  const toY = ny => fieldBox.y + ny * fieldBox.size;
+
+  function spawnSparks(nx, ny, color, count = 18, maxSpd = 190) {
+    const sx = toX(nx), sy = toY(ny);
     for (let i = 0; i < count; i++) {
-      const ang = (TAU * i) / count + Math.random() * 0.4;
-      const spd = 70 + Math.random() * 190;
-      sparks.push({ x: sx, y: sy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0.28 + Math.random() * 0.25, age: 0, r: 2.2 + Math.random() * 2.8, color });
+      const ang = (TAU * i) / count + Math.random() * 0.45;
+      const spd = 45 + Math.random() * maxSpd;
+      sparks.push({ x: sx, y: sy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0.28 + Math.random() * 0.25, age: 0, r: 2.0 + Math.random() * 2.6, color });
     }
+  }
+
+  function spawnRing(nx, ny, color, { r0 = 6, r1 = 56, lw = 3.5, life = 0.42, alpha = 0.85 } = {}) {
+    rings.push({ x: toX(nx), y: toY(ny), color, r0, r1, lw, life, age: 0, alpha });
   }
 
   function spawnWinConfetti() {
@@ -89,8 +96,8 @@ export function createBoardAdapter({
     palette = snap.difficulty === 'NIGHTMARE'
       ? palList[palList.length - 1]
       : palList[(Math.max(1, entry.level) - 1) % palList.length];
-    mode = 'live'; acc = 0; finishAge = 0; winNotified = false; shakeMag = 0; activePointerId = null;
-    sparks.length = 0; sweeps.length = 0; confetti.length = 0;
+    mode = 'live'; acc = 0; finishAge = 0; winNotified = false; shakeMag = 0; damageFlash = 0; activePointerId = null;
+    sparks.length = 0; sweeps.length = 0; rings.length = 0; callouts.length = 0; playerTrail.length = 0; confetti.length = 0;
     resize();
     emitState();
   }
@@ -101,13 +108,46 @@ export function createBoardAdapter({
     let changed = false;
     for (const e of evs) {
       changed = true;
-      if (e.type === 'beamLaunch') audio?.playSfx('beam');
-      else if (e.type === 'split') { sweeps.push({ poly: e.poly, age: 0, life: 0.55 }); audio?.playSfx('split', { pct: Math.round(e.capturedRatio * 100) }); }
-      else if (e.type === 'hit') { shakeMag = 9; spawnSparks(e.x, e.y, '#ff3366', 24); audio?.playSfx('hit'); }
-      else if (e.type === 'shieldBlock') { shakeMag = 4; spawnSparks(e.x, e.y, '#c678ff', 20); audio?.playSfx('shield'); }
-      else if (e.type === 'booster') audio?.playSfx('booster');
-      else if (e.type === 'win') { mode = 'won'; finishAge = 0; winNotified = false; spawnWinConfetti(); audio?.playSfx('win'); }
-      else if (e.type === 'lose') { mode = 'full'; audio?.playSfx('fail'); emitState(); onFull?.(getSnapshot()); return; }
+      if (e.type === 'beamLaunch') {
+        spawnRing(e.x, e.y, '#64dbf2', { r0: 4, r1: 28, lw: 2.6, life: 0.26, alpha: 0.75 });
+        audio?.playSfx('beam');
+      } else if (e.type === 'split') {
+        sweeps.push({ poly: e.poly, age: 0, life: 0.62 });
+        const snap = sim.getSnapshot();
+        const gainedPct = Math.max(1, Math.round((e.claimedArea / Math.max(1e-5, snap.initialArea)) * 100));
+        const ctr = polygonCentroid(e.poly);
+        spawnSparks(ctr.x, ctr.y, palette.stops[0], 14, 130);
+        spawnRing(ctr.x, ctr.y, palette.stops[0], { r0: 10, r1: 68, lw: 2.8, life: 0.44, alpha: 0.72 });
+        callouts.push({
+          x: toX(ctr.x), y: toY(ctr.y),
+          text: gainedPct >= 25 ? `BIG CUT +${gainedPct}%` : `+${gainedPct}%`,
+          color: gainedPct >= 25 ? '#ffe36e' : '#8ef2ff',
+          age: 0, life: 0.85,
+        });
+        audio?.playSfx('split', { pct: Math.round(e.capturedRatio * 100) });
+      } else if (e.type === 'hit') {
+        shakeMag = 10; damageFlash = 1.0;
+        spawnSparks(e.x, e.y, '#ff4d7d', 28, 220);
+        spawnRing(e.x, e.y, '#ff4d7d', { r0: 6, r1: 76, lw: 4, life: 0.45, alpha: 0.9 });
+        audio?.playSfx('hit');
+      } else if (e.type === 'shieldBlock') {
+        shakeMag = 4;
+        spawnSparks(e.x, e.y, '#c678ff', 22, 180);
+        spawnRing(e.x, e.y, '#c678ff', { r0: 8, r1: 64, lw: 3.5, life: 0.4, alpha: 0.88 });
+        callouts.push({ x: toX(e.x), y: toY(e.y), text: 'SHIELDED!', color: '#dfc0ff', age: 0, life: 0.8 });
+        audio?.playSfx('shield');
+      } else if (e.type === 'booster') {
+        const p = sim.getSnapshot().player;
+        spawnRing(p.x, p.y, e.kind === 'slowmo' ? '#48d2f0' : '#c678ff', { r0: 10, r1: 84, lw: 3, life: 0.48, alpha: 0.8 });
+        audio?.playSfx('booster');
+      } else if (e.type === 'win') {
+        mode = 'won'; finishAge = 0; winNotified = false;
+        spawnRing(0.5, 0.5, palette.stops[0], { r0: 14, r1: fieldBox.size * 0.62, lw: 4.5, life: 0.65, alpha: 0.85 });
+        spawnWinConfetti();
+        audio?.playSfx('win');
+      } else if (e.type === 'lose') {
+        mode = 'full'; audio?.playSfx('fail'); emitState(); onFull?.(getSnapshot()); return;
+      }
     }
     if (changed) emitState();
   }
@@ -153,14 +193,17 @@ export function createBoardAdapter({
     const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
     lastNow = now; animTime += dt;
     if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 28);
+    if (damageFlash > 0) damageFlash = Math.max(0, damageFlash - dt * 2.4);
 
     for (let i = sparks.length - 1; i >= 0; i--) {
-      const s = sparks[i]; s.age += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.94; s.vy *= 0.94;
+      const s = sparks[i]; s.age += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.93; s.vy *= 0.93;
       if (s.age >= s.life) sparks.splice(i, 1);
     }
-    for (let i = sweeps.length - 1; i >= 0; i--) {
-      sweeps[i].age += dt;
-      if (sweeps[i].age >= sweeps[i].life) sweeps.splice(i, 1);
+    for (const list of [sweeps, rings, callouts]) {
+      for (let i = list.length - 1; i >= 0; i--) {
+        list[i].age += dt;
+        if (list[i].age >= list[i].life) list.splice(i, 1);
+      }
     }
 
     if (mode === 'live' && sim) {
@@ -169,6 +212,20 @@ export function createBoardAdapter({
       while (acc >= FIXED_DT && steps++ < 8 && mode === 'live') {
         sim.step(FIXED_DT); handleSimEvents(); acc -= FIXED_DT;
       }
+      const snapNow = sim.getSnapshot();
+      trailTimer += dt;
+      if (trailTimer >= 0.025) {
+        trailTimer = 0;
+        playerTrail.push({ x: snapNow.player.x, y: snapNow.player.y });
+        if (playerTrail.length > 10) playerTrail.shift();
+      }
+      if (snapNow.beam?.seg && snapNow.beam.state === 'extend') {
+        tipSparkTimer += dt;
+        if (tipSparkTimer >= 0.045) {
+          tipSparkTimer = 0;
+          spawnSparks(snapNow.beam.seg.bx, snapNow.beam.seg.by, '#7ce8ff', 2, 55);
+        }
+      }
     } else if (mode === 'won') {
       finishAge += dt;
       if (!winNotified && finishAge >= GAME_CONFIG.celebrationWaitSec) {
@@ -176,7 +233,11 @@ export function createBoardAdapter({
       }
     }
     if (bg && ov && sim) {
-      renderAcreFrame({ bg, ov, w, h, ovW, ovH, fieldBox, palette, snap: sim.getSnapshot(), sparks, sweeps, confetti, shakeMag, animTime, eyeCare });
+      renderAcreFrame({
+        bg, ov, w, h, ovW, ovH, fieldBox, palette, snap: sim.getSnapshot(),
+        sparks, sweeps, rings, callouts, playerTrail, confetti,
+        shakeMag, damageFlash, animTime, eyeCare,
+      });
     }
   }
   rafId = requestAnimationFrame(loop);
