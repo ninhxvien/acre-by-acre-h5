@@ -52,10 +52,14 @@ function buildTopBar({ player, lifeDisplay, onLives, onShop, onSettings }) {
 
 function buildDock({ activeTab, onSwitchTab }) {
   const nav = el('nav', 'bottom-dock');
-  for (const [id, iconName, label] of [['shop', 'shop', 'Shop'], ['home', 'home', 'Home'], ['toys', 'stages', 'Stages']]) {
+  for (const [id, iconSrc, label] of [
+    ['shop', 'assets/tab_shop.png', 'Shop'],
+    ['home', 'assets/tab_home.png', 'Home'],
+    ['toys', 'assets/tab_stages.png', 'Stages'],
+  ]) {
     const btn = el('button', `dock-tab${activeTab === id ? ' active' : ''}`);
     btn.type = 'button';
-    btn.append(svgIcon(iconName, 20), el('span', '', label));
+    btn.append(img(iconSrc, label), el('span', '', label));
     btn.addEventListener('click', () => onSwitchTab(id));
     nav.append(btn);
   }
@@ -90,20 +94,20 @@ export function renderHome({ root, player, dailyStatus, lifeDisplay, actions }) 
 
   const cLevels = el('button', 'mode-card');
   cLevels.type = 'button';
-  const icoL = el('span', 'mode-card-ico'); icoL.append(svgIcon('hexLevels', 22));
+  const icoL = el('span', 'mode-card-ico'); icoL.append(img('assets/tab_stages.png', 'Levels'));
   cLevels.append(icoL, el('strong', '', 'Levels'), el('small', '', `${player.progress.completed.length}/${GAME_CONFIG.totalLevels} Clear`), makeDots(0));
   cLevels.addEventListener('click', actions.onOpenLevels);
 
   const cDaily = el('button', 'mode-card is-daily');
   cDaily.type = 'button';
-  const icoD = el('span', 'mode-card-ico'); icoD.append(svgIcon('daily', 22));
+  const icoD = el('span', 'mode-card-ico'); icoD.append(img('assets/card_daily.png', 'Daily'));
   cDaily.append(icoD, el('strong', '', 'Daily'), el('small', '', dailyStatus.canClaim ? 'Bonus Ready' : 'Daily Arena'), makeDots(1));
   if (dailyStatus.canClaim) cDaily.append(el('span', 'badge-dot'));
   cDaily.addEventListener('click', actions.onDaily);
 
   const cEndless = el('button', 'mode-card is-endless');
   cEndless.type = 'button';
-  const icoE = el('span', 'mode-card-ico'); icoE.append(svgIcon('infinity', 22));
+  const icoE = el('span', 'mode-card-ico'); icoE.append(img('assets/card_endless.png', 'Endless'));
   cEndless.append(icoE, el('strong', '', 'Endless'), el('small', '', 'Infinite Run'), makeDots(2));
   cEndless.addEventListener('click', actions.onEndless);
 
