@@ -92,9 +92,6 @@ html, body {
   from { transform: translate3d(0, 0, 0); opacity: 1; }
   to { transform: translate3d(100%, 0, 0); opacity: 0.25; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .tab-slide-in-right, .tab-slide-in-left, .tab-slide-out-left, .tab-slide-out-right { animation: none; }
-}
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; transition: transform 110ms ease, filter 140ms ease; }
 button:active:not(:disabled) { transform: scale(0.95) translateY(1px); }
 .ui-svg { display: block; flex-shrink: 0; }
