@@ -1,0 +1,2825 @@
+{
+  "apkVersion": "1.0",
+  "apkLevelsTextAsset": "resources.assets:18",
+  "v3Sha256": "bbe5dc004462b0b73d7db0a4e4ba6dc42671ee15f45e5585e668ea95e570fb38",
+  "apkLevelsJsonSha256": "119acc5f3c4731f6d6c64c412e08f64b25e7e3ca790ff970cbf2ee7e1b23831b",
+  "count": 100,
+  "records": [
+    {
+      "slot": 1,
+      "sourceRow": 1,
+      "shape": "s001",
+      "scale": 0.85,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.90674,
+      "ticksPerSecond": 120,
+      "simSeconds": 4.233333333333333,
+      "plan": [
+        {
+          "waitTicks": 132,
+          "holdTicks": 165,
+          "claim": 0.732255
+        },
+        {
+          "waitTicks": 168,
+          "holdTicks": 45,
+          "claim": 0.906743
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "sourceRow": 2,
+      "shape": "s002",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.97877,
+      "ticksPerSecond": 120,
+      "simSeconds": 4.816666666666696,
+      "plan": [
+        {
+          "waitTicks": 408,
+          "holdTicks": 89,
+          "claim": 0.8925
+        },
+        {
+          "waitTicks": 60,
+          "holdTicks": 22,
+          "claim": 0.978768
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "sourceRow": 3,
+      "shape": "s003",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.91215,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.083333333333325,
+      "plan": [
+        {
+          "waitTicks": 300,
+          "holdTicks": 71,
+          "claim": 0.91215
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "sourceRow": 4,
+      "shape": "s004",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.90359,
+      "ticksPerSecond": 120,
+      "simSeconds": 11.433333333333325,
+      "plan": [
+        {
+          "waitTicks": 372,
+          "holdTicks": 193,
+          "claim": 0.540184
+        },
+        {
+          "waitTicks": 660,
+          "holdTicks": 95,
+          "claim": 0.89661
+        },
+        {
+          "waitTicks": 36,
+          "holdTicks": 19,
+          "claim": 0.903592
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "sourceRow": 5,
+      "shape": "s001",
+      "scale": 0.85,
+      "rotation": 0.785398,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.97729,
+      "ticksPerSecond": 120,
+      "simSeconds": 8.53333333333349,
+      "plan": [
+        {
+          "waitTicks": 264,
+          "holdTicks": 165,
+          "claim": 0.75549
+        },
+        {
+          "waitTicks": 492,
+          "holdTicks": 41,
+          "claim": 0.897174
+        },
+        {
+          "waitTicks": 24,
+          "holdTicks": 41,
+          "claim": 0.977287
+        }
+      ]
+    },
+    {
+      "slot": 6,
+      "sourceRow": 6,
+      "shape": "s001",
+      "scale": 0.85,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "spike"
+      ],
+      "claim": 0.90632,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.633333333333323,
+      "plan": [
+        {
+          "waitTicks": 84,
+          "holdTicks": 165,
+          "claim": 0.45402
+        },
+        {
+          "waitTicks": 24,
+          "holdTicks": 165,
+          "claim": 0.906317
+        }
+      ]
+    },
+    {
+      "slot": 7,
+      "sourceRow": 7,
+      "shape": "s005",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "spike",
+        "spike"
+      ],
+      "claim": 0.93324,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.883333333333515,
+      "plan": [
+        {
+          "waitTicks": 636,
+          "holdTicks": 112,
+          "claim": 0.48622
+        },
+        {
+          "waitTicks": 60,
+          "holdTicks": 68,
+          "claim": 0.784414
+        },
+        {
+          "waitTicks": 0,
+          "holdTicks": 73,
+          "claim": 0.933237
+        }
+      ]
+    },
+    {
+      "slot": 8,
+      "sourceRow": 8,
+      "shape": "s006",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.92828,
+      "ticksPerSecond": 120,
+      "simSeconds": 8.716666666666812,
+      "plan": [
+        {
+          "waitTicks": 216,
+          "holdTicks": 187,
+          "claim": 0.657638
+        },
+        {
+          "waitTicks": 468,
+          "holdTicks": 71,
+          "claim": 0.865478
+        },
+        {
+          "waitTicks": 48,
+          "holdTicks": 59,
+          "claim": 0.928285
+        }
+      ]
+    },
+    {
+      "slot": 9,
+      "sourceRow": 9,
+      "shape": "s007",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.92173,
+      "ticksPerSecond": 120,
+      "simSeconds": 2.4416666666666607,
+      "plan": [
+        {
+          "waitTicks": 0,
+          "holdTicks": 125,
+          "claim": 0.549718
+        },
+        {
+          "waitTicks": 108,
+          "holdTicks": 62,
+          "claim": 0.921727
+        }
+      ]
+    },
+    {
+      "slot": 10,
+      "sourceRow": 10,
+      "shape": "s008",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "default",
+        "default"
+      ],
+      "claim": 0.90386,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.366666666666823,
+      "plan": [
+        {
+          "waitTicks": 384,
+          "holdTicks": 168,
+          "claim": 0.668882
+        },
+        {
+          "waitTicks": 132,
+          "holdTicks": 73,
+          "claim": 0.833136
+        },
+        {
+          "waitTicks": 72,
+          "holdTicks": 58,
+          "claim": 0.903863
+        }
+      ]
+    },
+    {
+      "slot": 11,
+      "sourceRow": 11,
+      "shape": "s009",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.93347,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.98333333333342,
+      "plan": [
+        {
+          "waitTicks": 492,
+          "holdTicks": 108,
+          "claim": 0.829164
+        },
+        {
+          "waitTicks": 84,
+          "holdTicks": 36,
+          "claim": 0.933469
+        }
+      ]
+    },
+    {
+      "slot": 12,
+      "sourceRow": 12,
+      "shape": "s010",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.97368,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.1999999999999913,
+      "plan": [
+        {
+          "waitTicks": 108,
+          "holdTicks": 166,
+          "claim": 0.762722
+        },
+        {
+          "waitTicks": 72,
+          "holdTicks": 40,
+          "claim": 0.973679
+        }
+      ]
+    },
+    {
+      "slot": 13,
+      "sourceRow": 13,
+      "shape": "s011",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 3,
+      "types": [
+        "spike",
+        "spike",
+        "default"
+      ],
+      "claim": 0.91233,
+      "ticksPerSecond": 120,
+      "simSeconds": 6.191666666666764,
+      "plan": [
+        {
+          "waitTicks": 84,
+          "holdTicks": 169,
+          "claim": 0.499354
+        },
+        {
+          "waitTicks": 276,
+          "holdTicks": 82,
+          "claim": 0.844717
+        },
+        {
+          "waitTicks": 72,
+          "holdTicks": 63,
+          "claim": 0.912331
+        }
+      ]
+    },
+    {
+      "slot": 14,
+      "sourceRow": 14,
+      "shape": "s012",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.9058,
+      "ticksPerSecond": 120,
+      "simSeconds": 8.341666666666834,
+      "plan": [
+        {
+          "waitTicks": 228,
+          "holdTicks": 175,
+          "claim": 0.730621
+        },
+        {
+          "waitTicks": 552,
+          "holdTicks": 48,
+          "claim": 0.905796
+        }
+      ]
+    },
+    {
+      "slot": 15,
+      "sourceRow": 15,
+      "shape": "s013",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.9041,
+      "ticksPerSecond": 120,
+      "simSeconds": 4.908333333333367,
+      "plan": [
+        {
+          "waitTicks": 408,
+          "holdTicks": 85,
+          "claim": 0.836779
+        },
+        {
+          "waitTicks": 60,
+          "holdTicks": 38,
+          "claim": 0.904095
+        }
+      ]
+    },
+    {
+      "slot": 16,
+      "sourceRow": 16,
+      "shape": "s014",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 3,
+      "types": [
+        "spike",
+        "spike",
+        "spike"
+      ],
+      "claim": 0.92446,
+      "ticksPerSecond": 120,
+      "simSeconds": 10.425000000000049,
+      "plan": [
+        {
+          "waitTicks": 528,
+          "holdTicks": 121,
+          "claim": 0.475423
+        },
+        {
+          "waitTicks": 228,
+          "holdTicks": 98,
+          "claim": 0.713819
+        },
+        {
+          "waitTicks": 180,
+          "holdTicks": 98,
+          "claim": 0.924463
+        }
+      ]
+    },
+    {
+      "slot": 17,
+      "sourceRow": 17,
+      "shape": "s015",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 3,
+      "types": [
+        "spike",
+        "spike",
+        "default"
+      ],
+      "claim": 0.95483,
+      "ticksPerSecond": 120,
+      "simSeconds": 8.508333333333491,
+      "plan": [
+        {
+          "waitTicks": 252,
+          "holdTicks": 210,
+          "claim": 0.488485
+        },
+        {
+          "waitTicks": 276,
+          "holdTicks": 126,
+          "claim": 0.744758
+        },
+        {
+          "waitTicks": 36,
+          "holdTicks": 124,
+          "claim": 0.954831
+        }
+      ]
+    },
+    {
+      "slot": 18,
+      "sourceRow": 18,
+      "shape": "s016",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.90586,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.833333333333413,
+      "plan": [
+        {
+          "waitTicks": 432,
+          "holdTicks": 145,
+          "claim": 0.800745
+        },
+        {
+          "waitTicks": 84,
+          "holdTicks": 41,
+          "claim": 0.905856
+        }
+      ]
+    },
+    {
+      "slot": 19,
+      "sourceRow": 19,
+      "shape": "s017",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.90584,
+      "ticksPerSecond": 120,
+      "simSeconds": 4.466666666666678,
+      "plan": [
+        {
+          "waitTicks": 24,
+          "holdTicks": 181,
+          "claim": 0.711787
+        },
+        {
+          "waitTicks": 264,
+          "holdTicks": 69,
+          "claim": 0.905838
+        }
+      ]
+    },
+    {
+      "slot": 20,
+      "sourceRow": 20,
+      "shape": "s018",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 3,
+      "types": [
+        "default",
+        "default",
+        "default"
+      ],
+      "claim": 0.9631,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.025000000000128,
+      "plan": [
+        {
+          "waitTicks": 288,
+          "holdTicks": 193,
+          "claim": 0.493243
+        },
+        {
+          "waitTicks": 540,
+          "holdTicks": 64,
+          "claim": 0.963103
+        }
+      ]
+    },
+    {
+      "slot": 21,
+      "sourceRow": 21,
+      "shape": "s001",
+      "scale": 0.85,
+      "rotation": 0,
+      "enemies": 5,
+      "types": [
+        "spike",
+        "spike",
+        "spike",
+        "spike",
+        "spike"
+      ],
+      "claim": 0.90051,
+      "ticksPerSecond": 120,
+      "simSeconds": 13.799999999999857,
+      "plan": [
+        {
+          "waitTicks": 84,
+          "holdTicks": 165,
+          "claim": 0.45402
+        },
+        {
+          "waitTicks": 468,
+          "holdTicks": 165,
+          "claim": 0.724762
+        },
+        {
+          "waitTicks": 612,
+          "holdTicks": 165,
+          "claim": 0.900514
+        }
+      ]
+    },
+    {
+      "slot": 22,
+      "sourceRow": 22,
+      "shape": "s019",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.90849,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.108333333333476,
+      "plan": [
+        {
+          "waitTicks": 384,
+          "holdTicks": 193,
+          "claim": 0.765066
+        },
+        {
+          "waitTicks": 228,
+          "holdTicks": 49,
+          "claim": 0.908487
+        }
+      ]
+    },
+    {
+      "slot": 23,
+      "sourceRow": 23,
+      "shape": "s020",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "spike",
+        "spike"
+      ],
+      "claim": 0.96831,
+      "ticksPerSecond": 120,
+      "simSeconds": 10.350000000000053,
+      "plan": [
+        {
+          "waitTicks": 132,
+          "holdTicks": 127,
+          "claim": 0.498637
+        },
+        {
+          "waitTicks": 444,
+          "holdTicks": 118,
+          "claim": 0.76693
+        },
+        {
+          "waitTicks": 336,
+          "holdTicks": 33,
+          "claim": 0.882981
+        },
+        {
+          "waitTicks": 24,
+          "holdTicks": 32,
+          "claim": 0.968312
+        }
+      ]
+    },
+    {
+      "slot": 24,
+      "sourceRow": 24,
+      "shape": "s021",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.90327,
+      "ticksPerSecond": 120,
+      "simSeconds": 2.424999999999994,
+      "plan": [
+        {
+          "waitTicks": 108,
+          "holdTicks": 122,
+          "claim": 0.8945
+        },
+        {
+          "waitTicks": 48,
+          "holdTicks": 15,
+          "claim": 0.903271
+        }
+      ]
+    },
+    {
+      "slot": 25,
+      "sourceRow": 25,
+      "shape": "s022",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "default",
+        "default"
+      ],
+      "claim": 0.93834,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.891666666666749,
+      "plan": [
+        {
+          "waitTicks": 120,
+          "holdTicks": 190,
+          "claim": 0.64625
+        },
+        {
+          "waitTicks": 168,
+          "holdTicks": 54,
+          "claim": 0.815842
+        },
+        {
+          "waitTicks": 120,
+          "holdTicks": 58,
+          "claim": 0.938339
+        }
+      ]
+    },
+    {
+      "slot": 26,
+      "sourceRow": 26,
+      "shape": "s023",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.93273,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.616666666666761,
+      "plan": [
+        {
+          "waitTicks": 408,
+          "holdTicks": 197,
+          "claim": 0.688535
+        },
+        {
+          "waitTicks": 504,
+          "holdTicks": 47,
+          "claim": 0.932733
+        }
+      ]
+    },
+    {
+      "slot": 27,
+      "sourceRow": 27,
+      "shape": "s024",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 3,
+      "types": [
+        "spike",
+        "spike",
+        "spike"
+      ],
+      "claim": 0.93164,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.025000000000128,
+      "plan": [
+        {
+          "waitTicks": 216,
+          "holdTicks": 126,
+          "claim": 0.498511
+        },
+        {
+          "waitTicks": 132,
+          "holdTicks": 68,
+          "claim": 0.742414
+        },
+        {
+          "waitTicks": 384,
+          "holdTicks": 50,
+          "claim": 0.860553
+        },
+        {
+          "waitTicks": 48,
+          "holdTicks": 63,
+          "claim": 0.93164
+        }
+      ]
+    },
+    {
+      "slot": 28,
+      "sourceRow": 28,
+      "shape": "s025",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 3,
+      "types": [
+        "spike",
+        "spike",
+        "spike"
+      ],
+      "claim": 0.96319,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.116666666666711,
+      "plan": [
+        {
+          "waitTicks": 48,
+          "holdTicks": 92,
+          "claim": 0.497282
+        },
+        {
+          "waitTicks": 360,
+          "holdTicks": 46,
+          "claim": 0.82258
+        },
+        {
+          "waitTicks": 36,
+          "holdTicks": 35,
+          "claim": 0.963194
+        }
+      ]
+    },
+    {
+      "slot": 29,
+      "sourceRow": 29,
+      "shape": "s026",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "spike",
+        "spike"
+      ],
+      "claim": 0.9025,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.708333333333423,
+      "plan": [
+        {
+          "waitTicks": 240,
+          "holdTicks": 161,
+          "claim": 0.499861
+        },
+        {
+          "waitTicks": 540,
+          "holdTicks": 72,
+          "claim": 0.767107
+        },
+        {
+          "waitTicks": 60,
+          "holdTicks": 95,
+          "claim": 0.902505
+        }
+      ]
+    },
+    {
+      "slot": 30,
+      "sourceRow": 30,
+      "shape": "s027",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "spike",
+        "default"
+      ],
+      "claim": 0.96147,
+      "ticksPerSecond": 120,
+      "simSeconds": 10.000000000000073,
+      "plan": [
+        {
+          "waitTicks": 564,
+          "holdTicks": 147,
+          "claim": 0.573549
+        },
+        {
+          "waitTicks": 372,
+          "holdTicks": 48,
+          "claim": 0.889954
+        },
+        {
+          "waitTicks": 24,
+          "holdTicks": 48,
+          "claim": 0.961467
+        }
+      ]
+    },
+    {
+      "slot": 31,
+      "sourceRow": 31,
+      "shape": "s001",
+      "scale": 0.75,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.927,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.51666666666683,
+      "plan": [
+        {
+          "waitTicks": 252,
+          "holdTicks": 146,
+          "claim": 0.671667
+        },
+        {
+          "waitTicks": 360,
+          "holdTicks": 145,
+          "claim": 0.926995
+        }
+      ]
+    },
+    {
+      "slot": 32,
+      "sourceRow": 32,
+      "shape": "s028",
+      "scale": 1.08,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.93974,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.8166666666666558,
+      "plan": [
+        {
+          "waitTicks": 432,
+          "holdTicks": 27,
+          "claim": 0.939744
+        }
+      ]
+    },
+    {
+      "slot": 33,
+      "sourceRow": 33,
+      "shape": "s029",
+      "scale": 1.22,
+      "rotation": 0,
+      "enemies": 6,
+      "types": [
+        "spike",
+        "spike",
+        "spike",
+        "spike",
+        "spike",
+        "spike"
+      ],
+      "claim": 0.91765,
+      "ticksPerSecond": 120,
+      "simSeconds": 17.7916666666663,
+      "plan": [
+        {
+          "waitTicks": 588,
+          "holdTicks": 190,
+          "claim": 0.476785
+        },
+        {
+          "waitTicks": 672,
+          "holdTicks": 61,
+          "claim": 0.718945
+        },
+        {
+          "waitTicks": 516,
+          "holdTicks": 19,
+          "claim": 0.878859
+        },
+        {
+          "waitTicks": 24,
+          "holdTicks": 69,
+          "claim": 0.917646
+        }
+      ]
+    },
+    {
+      "slot": 34,
+      "sourceRow": 34,
+      "shape": "s030",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "spike"
+      ],
+      "claim": 0.90375,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.275000000000151,
+      "plan": [
+        {
+          "waitTicks": 84,
+          "holdTicks": 190,
+          "claim": 0.453429
+        },
+        {
+          "waitTicks": 324,
+          "holdTicks": 188,
+          "claim": 0.886701
+        },
+        {
+          "waitTicks": 72,
+          "holdTicks": 18,
+          "claim": 0.903754
+        }
+      ]
+    },
+    {
+      "slot": 35,
+      "sourceRow": 35,
+      "shape": "s031",
+      "scale": 1.2,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "default",
+        "crawler"
+      ],
+      "claim": 0.91195,
+      "ticksPerSecond": 120,
+      "simSeconds": 6.8750000000001315,
+      "plan": [
+        {
+          "waitTicks": 600,
+          "holdTicks": 91,
+          "claim": 0.491807
+        },
+        {
+          "waitTicks": 24,
+          "holdTicks": 112,
+          "claim": 0.911951
+        }
+      ]
+    },
+    {
+      "slot": 36,
+      "sourceRow": 36,
+      "shape": "s032",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.96643,
+      "ticksPerSecond": 120,
+      "simSeconds": 6.4750000000001116,
+      "plan": [
+        {
+          "waitTicks": 492,
+          "holdTicks": 178,
+          "claim": 0.736389
+        },
+        {
+          "waitTicks": 72,
+          "holdTicks": 37,
+          "claim": 0.96643
+        }
+      ]
+    },
+    {
+      "slot": 37,
+      "sourceRow": 37,
+      "shape": "s033",
+      "scale": 0.8,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.93311,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.541666666666766,
+      "plan": [
+        {
+          "waitTicks": 312,
+          "holdTicks": 150,
+          "claim": 0.682494
+        },
+        {
+          "waitTicks": 636,
+          "holdTicks": 49,
+          "claim": 0.933106
+        }
+      ]
+    },
+    {
+      "slot": 38,
+      "sourceRow": 38,
+      "shape": "s034",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.90623,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.508333333333496,
+      "plan": [
+        {
+          "waitTicks": 12,
+          "holdTicks": 193,
+          "claim": 0.637319
+        },
+        {
+          "waitTicks": 576,
+          "holdTicks": 37,
+          "claim": 0.866489
+        },
+        {
+          "waitTicks": 36,
+          "holdTicks": 50,
+          "claim": 0.906234
+        }
+      ]
+    },
+    {
+      "slot": 39,
+      "sourceRow": 39,
+      "shape": "s035",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "crawler"
+      ],
+      "claim": 0.97651,
+      "ticksPerSecond": 120,
+      "simSeconds": 6.191666666666764,
+      "plan": [
+        {
+          "waitTicks": 264,
+          "holdTicks": 182,
+          "claim": 0.729896
+        },
+        {
+          "waitTicks": 156,
+          "holdTicks": 63,
+          "claim": 0.887144
+        },
+        {
+          "waitTicks": 36,
+          "holdTicks": 45,
+          "claim": 0.976507
+        }
+      ]
+    },
+    {
+      "slot": 40,
+      "sourceRow": 40,
+      "shape": "s036",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 3,
+      "types": [
+        "default",
+        "baton",
+        "spike"
+      ],
+      "claim": 0.96814,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.266666666666781,
+      "plan": [
+        {
+          "waitTicks": 684,
+          "holdTicks": 125,
+          "claim": 0.426887
+        },
+        {
+          "waitTicks": 180,
+          "holdTicks": 52,
+          "claim": 0.828469
+        },
+        {
+          "waitTicks": 24,
+          "holdTicks": 50,
+          "claim": 0.968138
+        }
+      ]
+    },
+    {
+      "slot": 41,
+      "sourceRow": 41,
+      "shape": "s001",
+      "scale": 0.75,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "conveyor"
+      ],
+      "claim": 0.90792,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.741666666666841,
+      "plan": [
+        {
+          "waitTicks": 240,
+          "holdTicks": 146,
+          "claim": 0.724444
+        },
+        {
+          "waitTicks": 504,
+          "holdTicks": 41,
+          "claim": 0.907918
+        }
+      ]
+    },
+    {
+      "slot": 42,
+      "sourceRow": 42,
+      "shape": "s037",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "conveyor"
+      ],
+      "claim": 0.97391,
+      "ticksPerSecond": 120,
+      "simSeconds": 4.333333333333338,
+      "plan": [
+        {
+          "waitTicks": 300,
+          "holdTicks": 123,
+          "claim": 0.866437
+        },
+        {
+          "waitTicks": 84,
+          "holdTicks": 15,
+          "claim": 0.973914
+        }
+      ]
+    },
+    {
+      "slot": 43,
+      "sourceRow": 43,
+      "shape": "s038",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.90161,
+      "ticksPerSecond": 120,
+      "simSeconds": 6.591666666666784,
+      "plan": [
+        {
+          "waitTicks": 276,
+          "holdTicks": 194,
+          "claim": 0.650393
+        },
+        {
+          "waitTicks": 132,
+          "holdTicks": 75,
+          "claim": 0.856446
+        },
+        {
+          "waitTicks": 48,
+          "holdTicks": 69,
+          "claim": 0.901605
+        }
+      ]
+    },
+    {
+      "slot": 44,
+      "sourceRow": 44,
+      "shape": "s039",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "crawler"
+      ],
+      "claim": 0.95975,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.066666666666708,
+      "plan": [
+        {
+          "waitTicks": 576,
+          "holdTicks": 33,
+          "claim": 0.959755
+        }
+      ]
+    },
+    {
+      "slot": 45,
+      "sourceRow": 45,
+      "shape": "s040",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "baton",
+        "spike"
+      ],
+      "claim": 0.90077,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.733333333333421,
+      "plan": [
+        {
+          "waitTicks": 552,
+          "holdTicks": 147,
+          "claim": 0.776969
+        },
+        {
+          "waitTicks": 324,
+          "holdTicks": 147,
+          "claim": 0.900767
+        }
+      ]
+    },
+    {
+      "slot": 46,
+      "sourceRow": 46,
+      "shape": "s007",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "crawler"
+      ],
+      "claim": 0.9055,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.7749999999999893,
+      "plan": [
+        {
+          "waitTicks": 432,
+          "holdTicks": 22,
+          "claim": 0.9055
+        }
+      ]
+    },
+    {
+      "slot": 47,
+      "sourceRow": 47,
+      "shape": "s041",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.92777,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.59999999999999,
+      "plan": [
+        {
+          "waitTicks": 324,
+          "holdTicks": 109,
+          "claim": 0.927772
+        }
+      ]
+    },
+    {
+      "slot": 48,
+      "sourceRow": 48,
+      "shape": "s042",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "conveyor"
+      ],
+      "claim": 0.96407,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.200000000000148,
+      "plan": [
+        {
+          "waitTicks": 600,
+          "holdTicks": 33,
+          "claim": 0.797934
+        },
+        {
+          "waitTicks": 204,
+          "holdTicks": 29,
+          "claim": 0.96407
+        }
+      ]
+    },
+    {
+      "slot": 49,
+      "sourceRow": 49,
+      "shape": "s043",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.90221,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.62499999999999,
+      "plan": [
+        {
+          "waitTicks": 192,
+          "holdTicks": 150,
+          "claim": 0.859651
+        },
+        {
+          "waitTicks": 72,
+          "holdTicks": 23,
+          "claim": 0.902207
+        }
+      ]
+    },
+    {
+      "slot": 50,
+      "sourceRow": 50,
+      "shape": "s044",
+      "scale": 1.1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "spike",
+        "default"
+      ],
+      "claim": 0.98847,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.891666666666849,
+      "plan": [
+        {
+          "waitTicks": 588,
+          "holdTicks": 74,
+          "claim": 0.206579
+        },
+        {
+          "waitTicks": 48,
+          "holdTicks": 75,
+          "claim": 0.8016
+        },
+        {
+          "waitTicks": 84,
+          "holdTicks": 33,
+          "claim": 0.895579
+        },
+        {
+          "waitTicks": 36,
+          "holdTicks": 13,
+          "claim": 0.988474
+        }
+      ]
+    },
+    {
+      "slot": 51,
+      "sourceRow": 51,
+      "shape": "s045",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 3,
+      "types": [
+        "spike",
+        "spike",
+        "conveyor"
+      ],
+      "claim": 0.96039,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.5500000000000655,
+      "plan": [
+        {
+          "waitTicks": 132,
+          "holdTicks": 174,
+          "claim": 0.497273
+        },
+        {
+          "waitTicks": 180,
+          "holdTicks": 75,
+          "claim": 0.81548
+        },
+        {
+          "waitTicks": 36,
+          "holdTicks": 72,
+          "claim": 0.960391
+        }
+      ]
+    },
+    {
+      "slot": 52,
+      "sourceRow": 52,
+      "shape": "s046",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "conveyor"
+      ],
+      "claim": 0.94261,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.608333333333323,
+      "plan": [
+        {
+          "waitTicks": 348,
+          "holdTicks": 26,
+          "claim": 0.533317
+        },
+        {
+          "waitTicks": 36,
+          "holdTicks": 25,
+          "claim": 0.942609
+        }
+      ]
+    },
+    {
+      "slot": 53,
+      "sourceRow": 53,
+      "shape": "s009",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.93347,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.98333333333342,
+      "plan": [
+        {
+          "waitTicks": 492,
+          "holdTicks": 108,
+          "claim": 0.829164
+        },
+        {
+          "waitTicks": 84,
+          "holdTicks": 36,
+          "claim": 0.933469
+        }
+      ]
+    },
+    {
+      "slot": 54,
+      "sourceRow": 54,
+      "shape": "s047",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "spike"
+      ],
+      "claim": 0.90441,
+      "ticksPerSecond": 120,
+      "simSeconds": 6.041666666666757,
+      "plan": [
+        {
+          "waitTicks": 60,
+          "holdTicks": 88,
+          "claim": 0.544502
+        },
+        {
+          "waitTicks": 516,
+          "holdTicks": 63,
+          "claim": 0.904408
+        }
+      ]
+    },
+    {
+      "slot": 55,
+      "sourceRow": 55,
+      "shape": "s048",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "default",
+        "crawler"
+      ],
+      "claim": 0.92398,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.375000000000108,
+      "plan": [
+        {
+          "waitTicks": 492,
+          "holdTicks": 180,
+          "claim": 0.475302
+        },
+        {
+          "waitTicks": 228,
+          "holdTicks": 96,
+          "claim": 0.813239
+        },
+        {
+          "waitTicks": 84,
+          "holdTicks": 48,
+          "claim": 0.923983
+        }
+      ]
+    },
+    {
+      "slot": 56,
+      "sourceRow": 56,
+      "shape": "s049",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "conveyor"
+      ],
+      "claim": 0.91647,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.041666666666707,
+      "plan": [
+        {
+          "waitTicks": 192,
+          "holdTicks": 138,
+          "claim": 0.56229
+        },
+        {
+          "waitTicks": 132,
+          "holdTicks": 50,
+          "claim": 0.83402
+        },
+        {
+          "waitTicks": 60,
+          "holdTicks": 36,
+          "claim": 0.916472
+        }
+      ]
+    },
+    {
+      "slot": 57,
+      "sourceRow": 57,
+      "shape": "s050",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.94979,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.59999999999999,
+      "plan": [
+        {
+          "waitTicks": 372,
+          "holdTicks": 61,
+          "claim": 0.949788
+        }
+      ]
+    },
+    {
+      "slot": 58,
+      "sourceRow": 58,
+      "shape": "s051",
+      "scale": 1.2,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.97785,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.849999999999989,
+      "plan": [
+        {
+          "waitTicks": 348,
+          "holdTicks": 51,
+          "claim": 0.893128
+        },
+        {
+          "waitTicks": 36,
+          "holdTicks": 29,
+          "claim": 0.977853
+        }
+      ]
+    },
+    {
+      "slot": 59,
+      "sourceRow": 59,
+      "shape": "s052",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 5,
+      "types": [
+        "spike",
+        "spike",
+        "spike",
+        "spike",
+        "spike"
+      ],
+      "claim": 0.94358,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.133333333333378,
+      "plan": [
+        {
+          "waitTicks": 324,
+          "holdTicks": 83,
+          "claim": 0.487148
+        },
+        {
+          "waitTicks": 48,
+          "holdTicks": 74,
+          "claim": 0.739201
+        },
+        {
+          "waitTicks": 12,
+          "holdTicks": 78,
+          "claim": 0.943581
+        }
+      ]
+    },
+    {
+      "slot": 60,
+      "sourceRow": 60,
+      "shape": "s053",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 3,
+      "types": [
+        "crawler",
+        "default",
+        "conveyor"
+      ],
+      "claim": 0.92832,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.808333333333417,
+      "plan": [
+        {
+          "waitTicks": 684,
+          "holdTicks": 150,
+          "claim": 0.766502
+        },
+        {
+          "waitTicks": 204,
+          "holdTicks": 64,
+          "claim": 0.887748
+        },
+        {
+          "waitTicks": 12,
+          "holdTicks": 66,
+          "claim": 0.928317
+        }
+      ]
+    },
+    {
+      "slot": 61,
+      "sourceRow": 61,
+      "shape": "s001",
+      "scale": 0.75,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "bounce"
+      ],
+      "claim": 0.93588,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.016666666666706,
+      "plan": [
+        {
+          "waitTicks": 252,
+          "holdTicks": 146,
+          "claim": 0.671667
+        },
+        {
+          "waitTicks": 60,
+          "holdTicks": 145,
+          "claim": 0.935884
+        }
+      ]
+    },
+    {
+      "slot": 62,
+      "sourceRow": 62,
+      "shape": "s054",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "bounce"
+      ],
+      "claim": 0.97134,
+      "ticksPerSecond": 120,
+      "simSeconds": 2.6249999999999933,
+      "plan": [
+        {
+          "waitTicks": 156,
+          "holdTicks": 96,
+          "claim": 0.815233
+        },
+        {
+          "waitTicks": 24,
+          "holdTicks": 41,
+          "claim": 0.971339
+        }
+      ]
+    },
+    {
+      "slot": 63,
+      "sourceRow": 63,
+      "shape": "s055",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.92179,
+      "ticksPerSecond": 120,
+      "simSeconds": 2.699999999999993,
+      "plan": [
+        {
+          "waitTicks": 264,
+          "holdTicks": 61,
+          "claim": 0.921787
+        }
+      ]
+    },
+    {
+      "slot": 64,
+      "sourceRow": 64,
+      "shape": "s056",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.90044,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.016666666666805,
+      "plan": [
+        {
+          "waitTicks": 96,
+          "holdTicks": 87,
+          "claim": 0.671024
+        },
+        {
+          "waitTicks": 504,
+          "holdTicks": 79,
+          "claim": 0.868141
+        },
+        {
+          "waitTicks": 60,
+          "holdTicks": 19,
+          "claim": 0.900441
+        }
+      ]
+    },
+    {
+      "slot": 65,
+      "sourceRow": 65,
+      "shape": "s057",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "crawler",
+        "default"
+      ],
+      "claim": 0.90483,
+      "ticksPerSecond": 120,
+      "simSeconds": 8.658333333333482,
+      "plan": [
+        {
+          "waitTicks": 336,
+          "holdTicks": 101,
+          "claim": 0.649948
+        },
+        {
+          "waitTicks": 504,
+          "holdTicks": 31,
+          "claim": 0.844902
+        },
+        {
+          "waitTicks": 12,
+          "holdTicks": 58,
+          "claim": 0.904834
+        }
+      ]
+    },
+    {
+      "slot": 66,
+      "sourceRow": 66,
+      "shape": "s058",
+      "scale": 1.1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "conveyor"
+      ],
+      "claim": 0.97229,
+      "ticksPerSecond": 120,
+      "simSeconds": 6.491666666666779,
+      "plan": [
+        {
+          "waitTicks": 468,
+          "holdTicks": 102,
+          "claim": 0.270013
+        },
+        {
+          "waitTicks": 72,
+          "holdTicks": 111,
+          "claim": 0.8306
+        },
+        {
+          "waitTicks": 0,
+          "holdTicks": 29,
+          "claim": 0.972286
+        }
+      ]
+    },
+    {
+      "slot": 67,
+      "sourceRow": 67,
+      "shape": "s059",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.93342,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.908333333333322,
+      "plan": [
+        {
+          "waitTicks": 324,
+          "holdTicks": 53,
+          "claim": 0.872373
+        },
+        {
+          "waitTicks": 60,
+          "holdTicks": 34,
+          "claim": 0.933421
+        }
+      ]
+    },
+    {
+      "slot": 68,
+      "sourceRow": 68,
+      "shape": "s060",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "bounce"
+      ],
+      "claim": 0.92737,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.041666666666806,
+      "plan": [
+        {
+          "waitTicks": 624,
+          "holdTicks": 75,
+          "claim": 0.82518
+        },
+        {
+          "waitTicks": 72,
+          "holdTicks": 76,
+          "claim": 0.927372
+        }
+      ]
+    },
+    {
+      "slot": 69,
+      "sourceRow": 69,
+      "shape": "s061",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.92156,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.9749999999999885,
+      "plan": [
+        {
+          "waitTicks": 216,
+          "holdTicks": 104,
+          "claim": 0.798918
+        },
+        {
+          "waitTicks": 96,
+          "holdTicks": 63,
+          "claim": 0.921562
+        }
+      ]
+    },
+    {
+      "slot": 70,
+      "sourceRow": 70,
+      "shape": "s062",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "bounce",
+        "crawler"
+      ],
+      "claim": 0.92384,
+      "ticksPerSecond": 120,
+      "simSeconds": 8.283333333333504,
+      "plan": [
+        {
+          "waitTicks": 348,
+          "holdTicks": 193,
+          "claim": 0.547368
+        },
+        {
+          "waitTicks": 168,
+          "holdTicks": 91,
+          "claim": 0.812045
+        },
+        {
+          "waitTicks": 108,
+          "holdTicks": 87,
+          "claim": 0.923839
+        }
+      ]
+    },
+    {
+      "slot": 71,
+      "sourceRow": 71,
+      "shape": "s063",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "conveyor"
+      ],
+      "claim": 0.93359,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.333333333333324,
+      "plan": [
+        {
+          "waitTicks": 276,
+          "holdTicks": 125,
+          "claim": 0.933588
+        }
+      ]
+    },
+    {
+      "slot": 72,
+      "sourceRow": 72,
+      "shape": "s064",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.90983,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.899999999999989,
+      "plan": [
+        {
+          "waitTicks": 396,
+          "holdTicks": 31,
+          "claim": 0.889999
+        },
+        {
+          "waitTicks": 12,
+          "holdTicks": 31,
+          "claim": 0.90983
+        }
+      ]
+    },
+    {
+      "slot": 73,
+      "sourceRow": 73,
+      "shape": "s065",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "conveyor",
+        "conveyor"
+      ],
+      "claim": 0.91725,
+      "ticksPerSecond": 120,
+      "simSeconds": 8.00833333333352,
+      "plan": [
+        {
+          "waitTicks": 408,
+          "holdTicks": 190,
+          "claim": 0.588706
+        },
+        {
+          "waitTicks": 192,
+          "holdTicks": 83,
+          "claim": 0.878029
+        },
+        {
+          "waitTicks": 12,
+          "holdTicks": 79,
+          "claim": 0.917249
+        }
+      ]
+    },
+    {
+      "slot": 74,
+      "sourceRow": 74,
+      "shape": "s066",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.91289,
+      "ticksPerSecond": 120,
+      "simSeconds": 8.70833333333348,
+      "plan": [
+        {
+          "waitTicks": 384,
+          "holdTicks": 46,
+          "claim": 0.621952
+        },
+        {
+          "waitTicks": 504,
+          "holdTicks": 60,
+          "claim": 0.833599
+        },
+        {
+          "waitTicks": 0,
+          "holdTicks": 54,
+          "claim": 0.912888
+        }
+      ]
+    },
+    {
+      "slot": 75,
+      "sourceRow": 75,
+      "shape": "s067",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "bounce",
+        "crawler"
+      ],
+      "claim": 0.90022,
+      "ticksPerSecond": 120,
+      "simSeconds": 11.233333333333336,
+      "plan": [
+        {
+          "waitTicks": 660,
+          "holdTicks": 201,
+          "claim": 0.650325
+        },
+        {
+          "waitTicks": 132,
+          "holdTicks": 147,
+          "claim": 0.822357
+        },
+        {
+          "waitTicks": 168,
+          "holdTicks": 43,
+          "claim": 0.900218
+        }
+      ]
+    },
+    {
+      "slot": 76,
+      "sourceRow": 76,
+      "shape": "s068",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "conveyor"
+      ],
+      "claim": 0.94652,
+      "ticksPerSecond": 120,
+      "simSeconds": 2.61666666666666,
+      "plan": [
+        {
+          "waitTicks": 264,
+          "holdTicks": 51,
+          "claim": 0.946524
+        }
+      ]
+    },
+    {
+      "slot": 77,
+      "sourceRow": 77,
+      "shape": "s069",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.9024,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.258333333333484,
+      "plan": [
+        {
+          "waitTicks": 612,
+          "holdTicks": 143,
+          "claim": 0.864776
+        },
+        {
+          "waitTicks": 84,
+          "holdTicks": 34,
+          "claim": 0.902402
+        }
+      ]
+    },
+    {
+      "slot": 78,
+      "sourceRow": 78,
+      "shape": "s070",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.901,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.4833333333333236,
+      "plan": [
+        {
+          "waitTicks": 192,
+          "holdTicks": 133,
+          "claim": 0.844407
+        },
+        {
+          "waitTicks": 72,
+          "holdTicks": 23,
+          "claim": 0.901004
+        }
+      ]
+    },
+    {
+      "slot": 79,
+      "sourceRow": 79,
+      "shape": "s071",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "bounce"
+      ],
+      "claim": 0.91327,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.200000000000048,
+      "plan": [
+        {
+          "waitTicks": 492,
+          "holdTicks": 133,
+          "claim": 0.913273
+        }
+      ]
+    },
+    {
+      "slot": 80,
+      "sourceRow": 80,
+      "shape": "s072",
+      "scale": 1.1,
+      "rotation": 0,
+      "enemies": 3,
+      "types": [
+        "bounce",
+        "crawler",
+        "default"
+      ],
+      "claim": 0.90567,
+      "ticksPerSecond": 120,
+      "simSeconds": 8.00833333333352,
+      "plan": [
+        {
+          "waitTicks": 600,
+          "holdTicks": 95,
+          "claim": 0.223825
+        },
+        {
+          "waitTicks": 204,
+          "holdTicks": 64,
+          "claim": 0.905673
+        }
+      ]
+    },
+    {
+      "slot": 81,
+      "sourceRow": 81,
+      "shape": "s001",
+      "scale": 0.75,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "chase"
+      ],
+      "claim": 0.98423,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.6166666666667355,
+      "plan": [
+        {
+          "waitTicks": 444,
+          "holdTicks": 146,
+          "claim": 0.827222
+        },
+        {
+          "waitTicks": 60,
+          "holdTicks": 26,
+          "claim": 0.984228
+        }
+      ]
+    },
+    {
+      "slot": 82,
+      "sourceRow": 82,
+      "shape": "s073",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "chase",
+        "chase"
+      ],
+      "claim": 0.90086,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.600000000000096,
+      "plan": [
+        {
+          "waitTicks": 672,
+          "holdTicks": 161,
+          "claim": 0.581667
+        },
+        {
+          "waitTicks": 132,
+          "holdTicks": 59,
+          "claim": 0.781045
+        },
+        {
+          "waitTicks": 72,
+          "holdTicks": 59,
+          "claim": 0.900862
+        }
+      ]
+    },
+    {
+      "slot": 83,
+      "sourceRow": 83,
+      "shape": "s074",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.90955,
+      "ticksPerSecond": 120,
+      "simSeconds": 6.725000000000124,
+      "plan": [
+        {
+          "waitTicks": 708,
+          "holdTicks": 100,
+          "claim": 0.909554
+        }
+      ]
+    },
+    {
+      "slot": 84,
+      "sourceRow": 84,
+      "shape": "s075",
+      "scale": 1.2,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "chase"
+      ],
+      "claim": 0.90678,
+      "ticksPerSecond": 120,
+      "simSeconds": 4.666666666666688,
+      "plan": [
+        {
+          "waitTicks": 480,
+          "holdTicks": 35,
+          "claim": 0.889064
+        },
+        {
+          "waitTicks": 12,
+          "holdTicks": 35,
+          "claim": 0.906775
+        }
+      ]
+    },
+    {
+      "slot": 85,
+      "sourceRow": 85,
+      "shape": "s076",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "chase",
+        "chase"
+      ],
+      "claim": 0.93781,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.458333333333394,
+      "plan": [
+        {
+          "waitTicks": 288,
+          "holdTicks": 147,
+          "claim": 0.577078
+        },
+        {
+          "waitTicks": 0,
+          "holdTicks": 144,
+          "claim": 0.88466
+        },
+        {
+          "waitTicks": 0,
+          "holdTicks": 79,
+          "claim": 0.937809
+        }
+      ]
+    },
+    {
+      "slot": 86,
+      "sourceRow": 86,
+      "shape": "s077",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "crawler"
+      ],
+      "claim": 0.90404,
+      "ticksPerSecond": 120,
+      "simSeconds": 6.18333333333343,
+      "plan": [
+        {
+          "waitTicks": 636,
+          "holdTicks": 34,
+          "claim": 0.87563
+        },
+        {
+          "waitTicks": 12,
+          "holdTicks": 62,
+          "claim": 0.904042
+        }
+      ]
+    },
+    {
+      "slot": 87,
+      "sourceRow": 87,
+      "shape": "s078",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.95241,
+      "ticksPerSecond": 120,
+      "simSeconds": 6.6416666666667865,
+      "plan": [
+        {
+          "waitTicks": 168,
+          "holdTicks": 184,
+          "claim": 0.696186
+        },
+        {
+          "waitTicks": 348,
+          "holdTicks": 99,
+          "claim": 0.952407
+        }
+      ]
+    },
+    {
+      "slot": 88,
+      "sourceRow": 88,
+      "shape": "s079",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "conveyor"
+      ],
+      "claim": 0.92358,
+      "ticksPerSecond": 120,
+      "simSeconds": 5.233333333333383,
+      "plan": [
+        {
+          "waitTicks": 192,
+          "holdTicks": 121,
+          "claim": 0.522185
+        },
+        {
+          "waitTicks": 288,
+          "holdTicks": 29,
+          "claim": 0.92358
+        }
+      ]
+    },
+    {
+      "slot": 89,
+      "sourceRow": 89,
+      "shape": "s080",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "baton"
+      ],
+      "claim": 0.93478,
+      "ticksPerSecond": 120,
+      "simSeconds": 4.250000000000001,
+      "plan": [
+        {
+          "waitTicks": 444,
+          "holdTicks": 67,
+          "claim": 0.934776
+        }
+      ]
+    },
+    {
+      "slot": 90,
+      "sourceRow": 90,
+      "shape": "s081",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "default",
+        "chase"
+      ],
+      "claim": 0.90307,
+      "ticksPerSecond": 120,
+      "simSeconds": 11.558333333333318,
+      "plan": [
+        {
+          "waitTicks": 708,
+          "holdTicks": 87,
+          "claim": 0.622877
+        },
+        {
+          "waitTicks": 516,
+          "holdTicks": 50,
+          "claim": 0.854413
+        },
+        {
+          "waitTicks": 12,
+          "holdTicks": 17,
+          "claim": 0.90307
+        }
+      ]
+    },
+    {
+      "slot": 91,
+      "sourceRow": 91,
+      "shape": "s082",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.96527,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.2583333333333244,
+      "plan": [
+        {
+          "waitTicks": 240,
+          "holdTicks": 99,
+          "claim": 0.809642
+        },
+        {
+          "waitTicks": 24,
+          "holdTicks": 30,
+          "claim": 0.965272
+        }
+      ]
+    },
+    {
+      "slot": 92,
+      "sourceRow": 92,
+      "shape": "s083",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "bounce"
+      ],
+      "claim": 0.91836,
+      "ticksPerSecond": 120,
+      "simSeconds": 6.866666666666798,
+      "plan": [
+        {
+          "waitTicks": 624,
+          "holdTicks": 95,
+          "claim": 0.883931
+        },
+        {
+          "waitTicks": 12,
+          "holdTicks": 95,
+          "claim": 0.918357
+        }
+      ]
+    },
+    {
+      "slot": 93,
+      "sourceRow": 93,
+      "shape": "s084",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "crawler"
+      ],
+      "claim": 0.92778,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.8416666666666557,
+      "plan": [
+        {
+          "waitTicks": 408,
+          "holdTicks": 54,
+          "claim": 0.927778
+        }
+      ]
+    },
+    {
+      "slot": 94,
+      "sourceRow": 94,
+      "shape": "s085",
+      "scale": 1.2,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "conveyor"
+      ],
+      "claim": 0.94921,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.216666666666658,
+      "plan": [
+        {
+          "waitTicks": 348,
+          "holdTicks": 39,
+          "claim": 0.949206
+        }
+      ]
+    },
+    {
+      "slot": 95,
+      "sourceRow": 95,
+      "shape": "s086",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 2,
+      "types": [
+        "baton",
+        "spike"
+      ],
+      "claim": 0.91057,
+      "ticksPerSecond": 120,
+      "simSeconds": 7.7333333333335075,
+      "plan": [
+        {
+          "waitTicks": 432,
+          "holdTicks": 87,
+          "claim": 0.671799
+        },
+        {
+          "waitTicks": 252,
+          "holdTicks": 87,
+          "claim": 0.861231
+        },
+        {
+          "waitTicks": 48,
+          "holdTicks": 25,
+          "claim": 0.910571
+        }
+      ]
+    },
+    {
+      "slot": 96,
+      "sourceRow": 96,
+      "shape": "s087",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "default"
+      ],
+      "claim": 0.95971,
+      "ticksPerSecond": 120,
+      "simSeconds": 8.558333333333488,
+      "plan": [
+        {
+          "waitTicks": 288,
+          "holdTicks": 96,
+          "claim": 0.708532
+        },
+        {
+          "waitTicks": 528,
+          "holdTicks": 44,
+          "claim": 0.887285
+        },
+        {
+          "waitTicks": 36,
+          "holdTicks": 38,
+          "claim": 0.959712
+        }
+      ]
+    },
+    {
+      "slot": 97,
+      "sourceRow": 97,
+      "shape": "s088",
+      "scale": 1.1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "chase"
+      ],
+      "claim": 0.90057,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.4583333333333237,
+      "plan": [
+        {
+          "waitTicks": 300,
+          "holdTicks": 84,
+          "claim": 0.897108
+        },
+        {
+          "waitTicks": 24,
+          "holdTicks": 9,
+          "claim": 0.900568
+        }
+      ]
+    },
+    {
+      "slot": 98,
+      "sourceRow": 98,
+      "shape": "s089",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "bounce"
+      ],
+      "claim": 0.93271,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.025000000000128,
+      "plan": [
+        {
+          "waitTicks": 60,
+          "holdTicks": 181,
+          "claim": 0.490588
+        },
+        {
+          "waitTicks": 528,
+          "holdTicks": 61,
+          "claim": 0.734928
+        },
+        {
+          "waitTicks": 48,
+          "holdTicks": 92,
+          "claim": 0.865432
+        },
+        {
+          "waitTicks": 24,
+          "holdTicks": 92,
+          "claim": 0.932714
+        }
+      ]
+    },
+    {
+      "slot": 99,
+      "sourceRow": 99,
+      "shape": "s090",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 1,
+      "types": [
+        "crawler"
+      ],
+      "claim": 0.92421,
+      "ticksPerSecond": 120,
+      "simSeconds": 3.216666666666658,
+      "plan": [
+        {
+          "waitTicks": 252,
+          "holdTicks": 135,
+          "claim": 0.924211
+        }
+      ]
+    },
+    {
+      "slot": 100,
+      "sourceRow": 100,
+      "shape": "s091",
+      "scale": 1,
+      "rotation": 0,
+      "enemies": 4,
+      "types": [
+        "conveyor",
+        "orbit",
+        "conveyor",
+        "conveyor"
+      ],
+      "claim": 0.92093,
+      "ticksPerSecond": 120,
+      "simSeconds": 9.958333333333409,
+      "plan": [
+        {
+          "waitTicks": 672,
+          "holdTicks": 65,
+          "claim": 0.266699
+        },
+        {
+          "waitTicks": 156,
+          "holdTicks": 146,
+          "claim": 0.607276
+        },
+        {
+          "waitTicks": 84,
+          "holdTicks": 48,
+          "claim": 0.801557
+        },
+        {
+          "waitTicks": 0,
+          "holdTicks": 28,
+          "claim": 0.920928
+        }
+      ]
+    }
+  ],
+  "rejected": [],
+  "note": "Deterministic 120 Hz logic using unmodified V3 physics; shipped H5 preserves V3 approximation of enemy subtypes; sources are 1-based records, not remapped live campaign IDs."
+}
