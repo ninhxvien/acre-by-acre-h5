@@ -22,7 +22,7 @@ import { loadAcreDataset, getLevelSpec, getDailyLevelSpec, getEndlessLevelSpec }
 
 async function boot() {
   document.title = GAME_CONFIG.title;
-  window.__gameSplash?.setProgress(35, 'Loading 1,000 neon arenas…');
+  window.__gameSplash?.setProgress(35, 'Loading 100 neon arenas…');
   const dataset = await loadAcreDataset();
   window.__gameSplash?.setProgress(82, 'Calibrating neon shaders…');
 
@@ -177,12 +177,80 @@ async function boot() {
     return player.settings[key];
   }
 
-  function showScreen(name) {
+  const TAB_ORDER = { shop: 0, home: 1, toys: 2 };
+  const SLIDE_CLASSES = ['tab-slide-in-right', 'tab-slide-in-left', 'tab-slide-out-left', 'tab-slide-out-right'];
+  let slideCleanupTimer = null;
+  let swipeStart = null;
+
+  function clearSlideState() {
+    if (slideCleanupTimer) { clearTimeout(slideCleanupTimer); slideCleanupTimer = null; }
+    for (const s of Object.values(screens)) {
+      s.classList.remove('is-tab-leaving');
+      const body = s.querySelector('.home-body, .sub-scroll');
+      if (body) body.classList.remove(...SLIDE_CLASSES);
+    }
+  }
+
+  function showScreen(name, { animate = false } = {}) {
+    const prevName = activeScreen;
+    const canSlide = animate && prevName !== name && (prevName in TAB_ORDER) && (name in TAB_ORDER) && !screens[prevName].hidden;
+
+    clearSlideState();
     activeScreen = name;
+
+    if (canSlide) {
+      const goingRight = TAB_ORDER[name] > TAB_ORDER[prevName];
+      const outScreen = screens[prevName];
+      const inScreen = screens[name];
+      for (const [k, el] of Object.entries(screens)) el.hidden = (k !== name && k !== prevName);
+      if (name !== 'play') board.setPaused(true);
+      renderMeta();
+
+      outScreen.classList.add('is-tab-leaving');
+      const outBody = outScreen.querySelector('.home-body, .sub-scroll');
+      const inBody = inScreen.querySelector('.home-body, .sub-scroll');
+      if (outBody) outBody.classList.add(goingRight ? 'tab-slide-out-left' : 'tab-slide-out-right');
+      if (inBody) inBody.classList.add(goingRight ? 'tab-slide-in-right' : 'tab-slide-in-left');
+
+      slideCleanupTimer = setTimeout(() => {
+        if (activeScreen !== name) return;
+        outScreen.hidden = true;
+        clearSlideState();
+      }, 285);
+      return;
+    }
+
     for (const [k, el] of Object.entries(screens)) el.hidden = k !== name;
     if (name !== 'play') board.setPaused(true);
     renderMeta();
   }
+
+  function bindMetaSwipe() {
+    const frame = document.querySelector('#app-frame');
+    if (!frame) return;
+    frame.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!(activeScreen in TAB_ORDER) || popups.isOpen()) { swipeStart = null; return; }
+      const tgt = e.target;
+      if (tgt && typeof tgt.closest === 'function' && tgt.closest('input, select, textarea')) { swipeStart = null; return; }
+      swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    frame.addEventListener('pointerup', e => {
+      if (!swipeStart || swipeStart.id !== e.pointerId) return;
+      const dx = e.clientX - swipeStart.x;
+      const dy = e.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      if (!(activeScreen in TAB_ORDER) || popups.isOpen()) return;
+      const targetIdx = TAB_ORDER[activeScreen] + (dx < 0 ? 1 : -1);
+      const nextName = Object.keys(TAB_ORDER).find(k => TAB_ORDER[k] === targetIdx);
+      if (!nextName || nextName === activeScreen) return;
+      audio.playSfx('uiClick');
+      showScreen(nextName, { animate: true });
+    });
+    frame.addEventListener('pointercancel', () => { swipeStart = null; });
+  }
+  bindMetaSwipe();
 
   function openLives(afterRefill) {
     player = syncLives(player); persist();
@@ -193,7 +261,7 @@ async function boot() {
         const res = buyShopItem(player, 'refill_lives');
         if (res.ok) { player = res.player; persist(); audio.playSfx('coin'); renderMeta(); afterRefill?.(); }
       },
-      onOpenShop: () => showScreen('shop'),
+      onOpenShop: () => showScreen('shop', { animate: true }),
     });
   }
 
@@ -216,7 +284,7 @@ async function boot() {
         onJumpLevel: lvl => startCampaignLevel(lvl, { bypassLifeCheck: true }),
         onResetProgress: () => { player = { ...player, progress: newProgress(levels.length) }; persist(); renderMeta(); },
       }),
-      onSwitchTab: tab => { audio.playSfx('uiClick'); showScreen(tab); },
+      onSwitchTab: tab => { if (tab === activeScreen) return; audio.playSfx('uiClick'); showScreen(tab, { animate: true }); },
     };
 
     if (activeScreen === 'home') {
@@ -233,7 +301,7 @@ async function boot() {
             onPlayDaily: () => startDailyField(),
           }),
           onEndless: () => startEndless(1),
-          onOpenLevels: () => { toysSubTab = 'levels'; showScreen('toys'); },
+          onOpenLevels: () => { toysSubTab = 'levels'; showScreen('toys', { animate: true }); },
           onPlayLevel: lvl => startCampaignLevel(lvl),
         },
       });

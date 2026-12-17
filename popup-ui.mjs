@@ -215,7 +215,7 @@ export function createPopupManager({ audio } = {}) {
       row1.append(fpsBtn, input, goBtn);
 
       const row2 = el('div', 'settings-presets');
-      for (const preset of [653, 786, 843, 874, 933]) {
+      for (const preset of [15, 35, 55, 75, 100]) {
         const b = el('button', 'mini-btn', `Lv.${preset}`);
         b.type = 'button';
         b.addEventListener('click', () => { dismissHandler = null; closePopup(() => onJumpLevel(preset)); });

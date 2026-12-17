@@ -100,17 +100,18 @@ test('enemy hitting active beam costs 1 droplet, Shield blocks 1 hit, Revive res
   assert.equal(sim2.getSnapshot().hearts, 3);
 });
 
-test('120 Hz physics smoke test across featured APK arenas (Lv 1, 31, 61, 81, 101, 653, 786, 843, 874, 933)', async () => {
+test('120 Hz physics smoke test across all 100/100 original campaign arenas', async () => {
   const dataset = await loadAcreDataset();
-  assert.equal(dataset.levels.length, 1000);
-  assert.equal(Object.keys(dataset.shapes).length, 183);
+  assert.equal(dataset.levels.length, 100);
+  assert.equal(Object.keys(dataset.shapes).length, 100);
+  assert.equal(dataset.pool.length, 100);
 
-  for (const lv of [1, 6, 31, 35, 41, 61, 81, 100, 101, 653, 786, 843, 874, 933]) {
+  for (let lv = 1; lv <= 100; lv++) {
     const spec = getLevelSpec(dataset, lv);
     const sim = createAcreSim({ levelNumber: lv, levelSpec: spec, shapes: dataset.shapes });
-    for (let f = 0; f < 180; f++) {
-      if (f === 25) sim.press();
-      if (f === 55) sim.release();
+    for (let f = 0; f < 120; f++) {
+      if (f === 20) sim.press();
+      if (f === 50) sim.release();
       sim.step(1 / 120);
     }
     const snap = sim.getSnapshot();

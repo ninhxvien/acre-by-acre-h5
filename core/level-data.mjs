@@ -1,6 +1,6 @@
 /**
  * Level dataset loader for Acre by Acre (supports Browser fetch & Node tests).
- * Provides all 1,000 APK levels + 183 shapes + Daily Challenge seed + Endless stream.
+ * Provides 100 original campaign levels + 100 unique shapes + 100 Daily/Endless pool arenas.
  */
 import { classifyDifficulty } from './acre-sim.mjs';
 
@@ -9,13 +9,13 @@ let cachedDataset = null;
 export async function loadAcreDataset() {
   if (cachedDataset) return cachedDataset;
   if (typeof window !== 'undefined' && typeof fetch === 'function') {
-    const res = await fetch('./core/levels-apk-1000.json');
+    const res = await fetch('./core/levels-100.json');
     if (!res.ok) throw new Error(`Failed to load Acre levels (${res.status})`);
     cachedDataset = await res.json();
     return cachedDataset;
   }
   const { readFileSync } = await import('node:fs');
-  const fileUrl = new URL('./levels-apk-1000.json', import.meta.url);
+  const fileUrl = new URL('./levels-100.json', import.meta.url);
   cachedDataset = JSON.parse(readFileSync(fileUrl, 'utf8'));
   return cachedDataset;
 }
@@ -42,7 +42,7 @@ export function getDailyLevelSpec(dataset, dateKey) {
     levelNumber: 500 + (idx % 500),
     label: `Daily · ${dateKey}`,
     spec,
-    difficulty: classifyDifficulty(843, spec) || 'HARD',
+    difficulty: classifyDifficulty(100, spec) || 'HARD',
     modeType: 'daily',
   };
 }
