@@ -159,6 +159,16 @@
 .v-settings .v-btn.outline-gold { margin-bottom: 10px; }
 .restore-btn { width: 90%; margin: 0 auto; min-height: 30px !important; font-size: 10.5px !important; border-radius: 8px !important; }
 .v-version { text-align: center; margin-top: 11px; font-family: var(--font-ui); font-weight: 700; font-size: 9.5px; letter-spacing: 0.06em; color: #8a95c8; }
+.cg-mute-hint {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin: -2px 0 11px; padding: 6px 10px; border-radius: 9px;
+  font-family: var(--font-ui); font-weight: 700; font-size: 11px; letter-spacing: 0.08em;
+  color: #ffe27a; background: rgba(255, 190, 40, 0.1);
+  border: 1.5px solid rgba(255, 210, 60, 0.55);
+  box-shadow: 0 0 10px rgba(255, 190, 40, 0.18);
+}
+.cg-mute-hint[hidden] { display: none; }
+.v-settings.cg-muted .set-rows { opacity: 0.55; }
 
 /* ============ SO CLOSE! ============ */
 .v-lose { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 2px 2px; }

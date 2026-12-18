@@ -1,4 +1,4 @@
-import { GAME_CONFIG } from './config.mjs?v=17';
+import { GAME_CONFIG } from './config.mjs?v=18';
 
 export const CAMPAIGN_LENGTH = GAME_CONFIG.totalLevels;
 export const FIRST_WIN_COINS = GAME_CONFIG.firstWinCoins;

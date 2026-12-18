@@ -1,5 +1,5 @@
-import { GAME_CONFIG } from './config.mjs?v=17';
-import { newProgress, sanitizeProgress } from './flow-state.mjs?v=17';
+import { GAME_CONFIG } from './config.mjs?v=18';
+import { newProgress, sanitizeProgress } from './flow-state.mjs?v=18';
 
 export const STORAGE_KEY = GAME_CONFIG.storageKey;
 export const MAX_LIVES = GAME_CONFIG.maxLives;
@@ -100,6 +100,7 @@ export function sanitizePlayer(input, now = Date.now()) {
     };
   }
   out.progress = sanitizeProgress(raw.progress);
+  if (Number.isFinite(raw.updatedAt) && raw.updatedAt > 0) out.updatedAt = Math.trunc(raw.updatedAt);
   return syncLives(out, now);
 }
 

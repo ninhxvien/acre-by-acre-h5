@@ -4,16 +4,17 @@
  * Home (Level / Daily / Endless locked) -> Settings / Daily calendar -> Daily outbreak splash
  * -> Gameplay (HUD, combo meter, 3 Daily fields) -> SO CLOSE! / REVIVE! / ZONE CLEAR!
  */
-import { GAME_CONFIG } from './config.mjs?v=17';
-import { buildLevelList, newProgress, nextUncompleted, completeLevel } from './flow-state.mjs?v=17';
-import { calendarDayKey, loadPlayer, savePlayer, syncLives, getDailyStatus } from './player.mjs?v=17';
-import { createAudio } from './audio.mjs?v=17';
-import { createBoardAdapter } from './board-adapter.mjs?v=17';
-import { createPopupManager } from './popup-ui.mjs?v=17';
-import { renderHome } from './flow-ui.mjs?v=17';
-import { loadAcreDataset, getLevelSpec, getDailyFields, getEndlessLevelSpec, formatDailyLabel } from './core/level-data.mjs?v=17';
-import { PALETTES } from './core/palettes.mjs?v=17';
-import { createPlatform } from './platform.mjs?v=17';
+import { GAME_CONFIG } from './config.mjs?v=18';
+import { buildLevelList, newProgress, nextUncompleted, completeLevel } from './flow-state.mjs?v=18';
+import { calendarDayKey, loadPlayer, savePlayer, syncLives, getDailyStatus, STORAGE_KEY } from './player.mjs?v=18';
+import { CLOUD_KEY, mergeSaves } from './cloud-save.mjs?v=18';
+import { createAudio } from './audio.mjs?v=18';
+import { createBoardAdapter } from './board-adapter.mjs?v=18';
+import { createPopupManager } from './popup-ui.mjs?v=18';
+import { renderHome } from './flow-ui.mjs?v=18';
+import { loadAcreDataset, getLevelSpec, getDailyFields, getEndlessLevelSpec, formatDailyLabel } from './core/level-data.mjs?v=18';
+import { PALETTES } from './core/palettes.mjs?v=18';
+import { createPlatform } from './platform.mjs?v=18';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -25,7 +26,24 @@ async function boot() {
   const params = new URLSearchParams(location.search);
 
   let player = loadPlayer();
-  const persist = () => savePlayer(player);
+  let cloudTimer = 0;
+  let cloudDirty = false;
+  async function flushCloudSave() {
+    if (cloudTimer) { clearTimeout(cloudTimer); cloudTimer = 0; }
+    if (!cloudDirty) return;
+    cloudDirty = false;
+    try { await platform.cloudSet(CLOUD_KEY, JSON.stringify(player)); } catch {}
+  }
+  // Save locally + mark for CrazyGames cloud sync (debounced; flushed on win / pagehide).
+  function persist({ immediateCloud = false } = {}) {
+    player = { ...player, updatedAt: Date.now() };
+    savePlayer(player);
+    if (!platform.isCG()) return;
+    cloudDirty = true;
+    if (cloudTimer) { clearTimeout(cloudTimer); cloudTimer = 0; }
+    if (immediateCloud) flushCloudSave();
+    else cloudTimer = setTimeout(flushCloudSave, 400);
+  }
   const audio = createAudio({
     sound: player.settings.sound,
     music: player.settings.music,
@@ -39,6 +57,18 @@ async function boot() {
   audio.setMuted(platform.isMuted());
   const touchDevice = platform.isMobile();
   document.body.classList.toggle('touch-device', touchDevice);
+
+  // Cloud save restore: newest save wins. Local progress migrates up on the first CrazyGames boot.
+  let localRaw = null;
+  try { localRaw = localStorage.getItem(STORAGE_KEY); } catch {}
+  let cloudRaw = null;
+  try { cloudRaw = await platform.cloudGet(CLOUD_KEY); } catch {}
+  const merged = mergeSaves(localRaw, cloudRaw);
+  player = merged.player;
+  if (merged.writeLocal) savePlayer(player);
+  if (merged.writeCloud) { try { await platform.cloudSet(CLOUD_KEY, JSON.stringify(player)); } catch {} }
+  audio.setFlags(player.settings);
+  audio.setMuted(platform.isMuted());
 
   const dataset = await loadAcreDataset();
   const levels = buildLevelList(GAME_CONFIG.totalLevels);
@@ -253,6 +283,8 @@ async function boot() {
     setTimeout(() => board.resize(), 80);
   }
   document.addEventListener('visibilitychange', syncLifecyclePause);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushCloudSave(); });
+  window.addEventListener('pagehide', () => { flushCloudSave(); });
   if (landscapeMq.addEventListener) landscapeMq.addEventListener('change', syncLifecyclePause);
   else if (landscapeMq.addListener) landscapeMq.addListener(syncLifecyclePause);
 
@@ -271,6 +303,8 @@ async function boot() {
   function showSettingsPanel() {
     popups.openSettings({
       settings: player.settings,
+      muted: platform.isMuted(),
+      subscribeMute: fn => platform.onMuteChange(fn),
       onToggle: key => {
         player = { ...player, settings: { ...player.settings, [key]: !player.settings[key] } };
         persist();
@@ -370,7 +404,7 @@ async function boot() {
       if (lv >= 1 && lv <= levels.length) {
         const res = completeLevel(player.progress, lv, { unlockIds: levels[lv - 1]?.unlockIds || [] });
         player = { ...player, progress: res.progress };
-        persist();
+        persist({ immediateCloud: true });
       }
       audio.playSfx('coin');
       fadeSwitch(() => setScreenImmediate('home'));
@@ -382,7 +416,7 @@ async function boot() {
         lastDailyKey: today,
         dailyStreak: firstToday ? (player.dailyStreak || 0) + 1 : (player.dailyStreak || 0),
       };
-      persist();
+      persist({ immediateCloud: true });
       audio.playSfx('coin');
       platform.happytime();
       fadeSwitch(() => {
@@ -471,6 +505,7 @@ async function boot() {
     openDailyPopup: () => popups.openDaily({ now: Date.now(), onPlay: () => startDailyChallenge() }),
     openSettings: () => openSettings(activeScreen),
     home: () => setScreenImmediate('home'),
+    flushSave: () => flushCloudSave(),
     forceWin: () => board.forceWin(),
     forceLose: () => board.forceLose(),
     debugPress: () => board.debugPress(),

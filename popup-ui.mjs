@@ -2,7 +2,7 @@
  * Popup manager for Quarantine Cut:
  * Daily calendar, Settings, SO CLOSE! (lose), How to Play, Support, Restore.
  */
-import { svgMarkup } from './ui-icons.mjs?v=17';
+import { svgMarkup } from './ui-icons.mjs?v=18';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -25,8 +25,15 @@ export function createPopupManager({ audio } = {}) {
   const content = panel.querySelector('#panel-content');
   const closeBtn = panel.querySelector('#panel-close');
   let state = { onDismiss: null, locked: false };
+  let activeCleanup = null;
 
   const sfx = name => audio?.playSfx?.(name);
+
+  function runCleanup() {
+    const fn = activeCleanup;
+    activeCleanup = null;
+    if (fn) { try { fn(); } catch {} }
+  }
 
   function closePopup(reason = 'close') {
     if (!panel.open) return;
@@ -37,6 +44,7 @@ export function createPopupManager({ audio } = {}) {
   }
 
   function openPanel({ kind = 'default', node, locked = false, onDismiss = null }) {
+    runCleanup();
     state = { onDismiss, locked };
     panel.dataset.kind = kind;
     card.dataset.kind = kind;
@@ -116,8 +124,9 @@ export function createPopupManager({ audio } = {}) {
     return row;
   }
 
-  function openSettings({ settings, onToggle, onHome, onHowTo, onSupport, onRestore, onClose }) {
+  function openSettings({ settings, muted = false, subscribeMute = null, onToggle, onHome, onHowTo, onSupport, onRestore, onClose }) {
     const box = el('div', 'v-settings');
+    box.classList.toggle('cg-muted', Boolean(muted));
     box.append(el('h2', 'v-title', 'SETTINGS'));
     const rows = el('div', 'set-rows');
     for (const [key, label] of [['music', 'MUSIC'], ['sound', 'AUDIO'], ['vibration', 'VIBRATE']]) {
@@ -127,6 +136,12 @@ export function createPopupManager({ audio } = {}) {
       }));
     }
     box.append(rows);
+
+    // Shown while CrazyGames' own mute setting silences audio (SDK.game.settings.muteAudio)
+    const muteHint = el('div', 'cg-mute-hint', 'MUTED BY CRAZYGAMES');
+    muteHint.setAttribute('role', 'status');
+    muteHint.hidden = !muted;
+    box.append(muteHint);
 
     const pair = el('div', 'set-pair');
     const howBtn = el('button', 'v-btn dark', 'HOW TO PLAY');
@@ -147,7 +162,16 @@ export function createPopupManager({ audio } = {}) {
     box.append(restoreBtn);
 
     box.append(el('div', 'v-version', 'QUARANTINE CUT v1.0'));
-    openPanel({ kind: 'settings', node: box, onDismiss: onClose });
+    let unsubscribe = null;
+    const cleanup = () => { const fn = unsubscribe; unsubscribe = null; try { fn?.(); } catch {} };
+    openPanel({ kind: 'settings', node: box, onDismiss: () => { cleanup(); onClose?.(); } });
+    activeCleanup = cleanup;
+    if (typeof subscribeMute === 'function') {
+      unsubscribe = subscribeMute(isMuted => {
+        muteHint.hidden = !isMuted;
+        box.classList.toggle('cg-muted', Boolean(isMuted));
+      });
+    }
   }
 
   function openLose({ filledPct, leftPct, onContinue, onNoThanks }) {

@@ -4,7 +4,7 @@
  * top-right gear, and 3 large pill buttons: Level X >, Daily Challenge >,
  * Endless Mode (locked until Level 51).
  */
-import { svgIcon, svgMarkup } from './ui-icons.mjs?v=17';
+import { svgIcon, svgMarkup } from './ui-icons.mjs?v=18';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
