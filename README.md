@@ -21,4 +21,10 @@ node tools/generate-levels.mjs     # regenerate core/levels-100.json
 python tools/serve.py 8196
 ```
 
+## Releasing (cache busting)
+GitHub Pages caches files ~10 min, so every deploy must bump the version in ALL places:
+1. `index.html`: `?v=NN` on style.css / popups.css / app.mjs and the `V = 'NN'` guard.
+2. `version.json`: `{"v":NN}` (the in-page guard reloads stale tabs onto the new build).
+3. All module imports + the levels JSON fetch (`grep -r "?v=" *.mjs core/*.mjs` → bump `NN`), so a fresh index never mixes with cached old modules.
+
 Live: https://ninhxvien.github.io/acre-by-acre-h5/

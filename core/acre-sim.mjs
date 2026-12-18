@@ -18,8 +18,8 @@ import {
   raycastInward,
   splitPolygon,
   closestPointOnBoundary,
-} from './polygon.mjs';
-import { createEnemy, stepEnemiesAndProjectiles, findBeamCollision } from './enemies.mjs';
+} from './polygon.mjs?v=13';
+import { createEnemy, stepEnemiesAndProjectiles, findBeamCollision } from './enemies.mjs?v=13';
 
 export const GOAL_PERCENT = 0.90;
 export const REMAIN_AREA_THRESHOLD = 0.022;

@@ -9,9 +9,33 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&family=Titan+One&display=swap">
-  <link rel="stylesheet" href="style.css?v=12">
-  <link rel="stylesheet" href="popups.css?v=12">
-  <script type="module" src="app.mjs?v=12"></script>
+  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="popups.css?v=13">
+  <script>
+    // Stale-build guard: if a newer deploy exists, reload this tab once onto the fresh build
+    (function () {
+      var V = '13', KEY = 'acre_ver_reloaded';
+      function check() {
+        if (document.hidden) return;
+        fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (!j || String(j.v) === V) return;
+            if (sessionStorage.getItem(KEY) === String(j.v)) return;
+            sessionStorage.setItem(KEY, String(j.v));
+            var u = new URL(location.href);
+            u.searchParams.set('v', j.v);
+            location.replace(u.toString());
+          })
+          .catch(function () {});
+      }
+      window.addEventListener('focus', check);
+      document.addEventListener('visibilitychange', check);
+      setInterval(check, 60000);
+      check();
+    })();
+  </script>
+  <script type="module" src="app.mjs?v=13"></script>
 </head>
 <body>
   <div class="panorama-bg" aria-hidden="true"></div>

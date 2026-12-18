@@ -3,15 +3,15 @@
  * Home (Level / Daily / Endless locked) -> Settings / No Ads / Daily calendar
  * -> Daily red hazard splash -> Gameplay (HUD, combo meter, 3 Daily fields) -> SO CLOSE! / REVIVE!
  */
-import { GAME_CONFIG } from './config.mjs';
-import { buildLevelList, newProgress, nextUncompleted, completeLevel } from './flow-state.mjs';
-import { calendarDayKey, loadPlayer, savePlayer, syncLives, getDailyStatus } from './player.mjs';
-import { createAudio } from './audio.mjs';
-import { createBoardAdapter } from './board-adapter.mjs';
-import { createPopupManager } from './popup-ui.mjs';
-import { renderHome } from './flow-ui.mjs';
-import { loadAcreDataset, getLevelSpec, getDailyFields, getEndlessLevelSpec, formatDailyLabel } from './core/level-data.mjs';
-import { PALETTES } from './core/palettes.mjs';
+import { GAME_CONFIG } from './config.mjs?v=13';
+import { buildLevelList, newProgress, nextUncompleted, completeLevel } from './flow-state.mjs?v=13';
+import { calendarDayKey, loadPlayer, savePlayer, syncLives, getDailyStatus } from './player.mjs?v=13';
+import { createAudio } from './audio.mjs?v=13';
+import { createBoardAdapter } from './board-adapter.mjs?v=13';
+import { createPopupManager } from './popup-ui.mjs?v=13';
+import { renderHome } from './flow-ui.mjs?v=13';
+import { loadAcreDataset, getLevelSpec, getDailyFields, getEndlessLevelSpec, formatDailyLabel } from './core/level-data.mjs?v=13';
+import { PALETTES } from './core/palettes.mjs?v=13';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
