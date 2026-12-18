@@ -4,17 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#020a2c">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Acre by Acre">
+  <meta name="format-detection" content="telephone=no">
   <title>Acre by Acre — Neon Area Puzzle</title>
-  <link rel="icon" href="assets/hero_crab.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&family=Titan+One&display=swap">
-  <link rel="stylesheet" href="style.css?v=13">
-  <link rel="stylesheet" href="popups.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="popups.css?v=14">
   <script>
     // Stale-build guard: if a newer deploy exists, reload this tab once onto the fresh build
     (function () {
-      var V = '13', KEY = 'acre_ver_reloaded';
+      var V = '14', KEY = 'acre_ver_reloaded';
       function check() {
         if (document.hidden) return;
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -35,7 +42,7 @@
       check();
     })();
   </script>
-  <script type="module" src="app.mjs?v=13"></script>
+  <script type="module" src="app.mjs?v=14"></script>
 </head>
 <body>
   <div class="panorama-bg" aria-hidden="true"></div>
@@ -106,6 +113,14 @@
         <div id="panel-content"></div>
       </div>
     </dialog>
+  </div>
+
+  <div id="rotate-hint" aria-hidden="true">
+    <div class="rotate-card">
+      <svg class="rotate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.6 18.6h2.8"/></svg>
+      <span>Rotate your phone to portrait</span>
+      <small>Acre by Acre is played in portrait mode</small>
+    </div>
   </div>
 </body>
 </html>

@@ -3,15 +3,15 @@
  * Home (Level / Daily / Endless locked) -> Settings / No Ads / Daily calendar
  * -> Daily red hazard splash -> Gameplay (HUD, combo meter, 3 Daily fields) -> SO CLOSE! / REVIVE!
  */
-import { GAME_CONFIG } from './config.mjs?v=13';
-import { buildLevelList, newProgress, nextUncompleted, completeLevel } from './flow-state.mjs?v=13';
-import { calendarDayKey, loadPlayer, savePlayer, syncLives, getDailyStatus } from './player.mjs?v=13';
-import { createAudio } from './audio.mjs?v=13';
-import { createBoardAdapter } from './board-adapter.mjs?v=13';
-import { createPopupManager } from './popup-ui.mjs?v=13';
-import { renderHome } from './flow-ui.mjs?v=13';
-import { loadAcreDataset, getLevelSpec, getDailyFields, getEndlessLevelSpec, formatDailyLabel } from './core/level-data.mjs?v=13';
-import { PALETTES } from './core/palettes.mjs?v=13';
+import { GAME_CONFIG } from './config.mjs?v=14';
+import { buildLevelList, newProgress, nextUncompleted, completeLevel } from './flow-state.mjs?v=14';
+import { calendarDayKey, loadPlayer, savePlayer, syncLives, getDailyStatus } from './player.mjs?v=14';
+import { createAudio } from './audio.mjs?v=14';
+import { createBoardAdapter } from './board-adapter.mjs?v=14';
+import { createPopupManager } from './popup-ui.mjs?v=14';
+import { renderHome } from './flow-ui.mjs?v=14';
+import { loadAcreDataset, getLevelSpec, getDailyFields, getEndlessLevelSpec, formatDailyLabel } from './core/level-data.mjs?v=14';
+import { PALETTES } from './core/palettes.mjs?v=14';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -150,7 +150,7 @@ async function boot() {
 
   function resumeAfterSettings() {
     if (activeScreen === 'play' && activeEntry) {
-      board.setPaused(false);
+      tryResumePlay();
       audio.setPaused(false);
     }
   }
@@ -201,7 +201,7 @@ async function boot() {
         persist();
       },
       onClose: () => {
-        if (origin === 'play' && activeScreen === 'play') board.setPaused(false);
+        if (origin === 'play') tryResumePlay();
         else if (origin === 'home') renderHomeScreen();
       },
     });
@@ -221,7 +221,7 @@ async function boot() {
           player = { ...player, settings: { ...player.settings, noAds: true } };
           persist();
         },
-        onClose: () => { if (activeScreen === 'play') board.setPaused(false); },
+        onClose: () => { if (activeScreen === 'play') tryResumePlay(); },
       });
     }, 700);
   }
@@ -235,7 +235,7 @@ async function boot() {
     const launch = () => {
       setScreenImmediate('play');
       board.loadLevel(entry);
-      board.setPaused(false);
+      resumeOrDefer();
     };
     if (bypassFade) launch(); else await fadeSwitch(launch);
     if (promo) maybeShowNoAdsPromo();
@@ -250,7 +250,7 @@ async function boot() {
     await fadeSwitch(() => {
       setScreenImmediate('play');
       board.loadLevel(entry);
-      board.setPaused(false);
+      resumeOrDefer();
     });
   }
 
@@ -274,7 +274,7 @@ async function boot() {
     dailySplash.classList.remove('show');
     await sleep(260);
     dailySplash.hidden = true;
-    if (activeEntry === entry && activeScreen === 'play' && !popups.isOpen()) board.setPaused(false);
+    if (activeEntry === entry && activeScreen === 'play' && !popups.isOpen()) tryResumePlay();
   }
 
   function handleWin(snap) {
@@ -314,7 +314,7 @@ async function boot() {
       leftPct: Math.max(0, 100 - snap.progressPct),
       onContinue: () => {
         if (board.revive()) {
-          board.setPaused(false);
+          tryResumePlay();
           audio.setPaused(false);
         }
       },
@@ -347,10 +347,43 @@ async function boot() {
   hudGear.addEventListener('click', () => { audio.playSfx('uiClick'); openSettings('play'); });
 
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && activeScreen === 'play' && !popups.isOpen()) board.setPaused(true);
-  });
+
+  // ---- Mobile lifecycle: pause when tab hidden or phone rotated to landscape, auto-resume when back ----
+  let pausedByLifecycle = false;
+  const landscapeMq = window.matchMedia('(orientation: landscape) and (max-height: 560px)');
+  function tryResumePlay() {
+    if (activeScreen !== 'play' || !activeEntry) return;
+    if (landscapeMq.matches || document.hidden) { pausedByLifecycle = true; return; }
+    board.setPaused(false);
+  }
+  function resumeOrDefer() {
+    if (landscapeMq.matches || document.hidden) { board.setPaused(true); pausedByLifecycle = true; return; }
+    board.setPaused(false);
+  }
+  function syncLifecyclePause() {
+    const blocked = document.hidden || landscapeMq.matches;
+    document.body.classList.toggle('rotate-blocked', landscapeMq.matches);
+    if (blocked) {
+      if (activeScreen === 'play' && activeEntry && !popups.isOpen()) {
+        board.setPaused(true);
+        pausedByLifecycle = true;
+      }
+    } else if (pausedByLifecycle) {
+      pausedByLifecycle = false;
+      if (activeScreen === 'play' && activeEntry && !popups.isOpen() && (!dailySplash || dailySplash.hidden)) {
+        board.setPaused(false);
+      }
+    }
+    setTimeout(() => board.resize(), 80);
+  }
+  document.addEventListener('visibilitychange', syncLifecyclePause);
+  if (landscapeMq.addEventListener) landscapeMq.addEventListener('change', syncLifecyclePause);
+  else if (landscapeMq.addListener) landscapeMq.addListener(syncLifecyclePause);
+  syncLifecyclePause();
+
   window.addEventListener('resize', () => board.resize());
+  window.addEventListener('orientationchange', () => setTimeout(() => board.resize(), 250));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => board.resize());
 
   setInterval(() => {
     player = syncLives(player);

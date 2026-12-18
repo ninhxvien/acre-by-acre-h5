@@ -3,10 +3,10 @@
  * Handles: 120 Hz fixed-timestep simulation, Daily 3-field sequence + diagonal field transition,
  * animated progress %, combo praise texts, trapped ghost outlines, hit overlay VFX, win celebration.
  */
-import { createAcreSim } from './core/acre-sim.mjs?v=13';
-import { getPaletteForLevel, PALETTES } from './core/palettes.mjs?v=13';
-import { polygonCentroid } from './core/polygon.mjs?v=13';
-import { renderAcreFrame } from './core/neon-render.mjs?v=13';
+import { createAcreSim } from './core/acre-sim.mjs?v=14';
+import { getPaletteForLevel, PALETTES } from './core/palettes.mjs?v=14';
+import { polygonCentroid } from './core/polygon.mjs?v=14';
+import { renderAcreFrame } from './core/neon-render.mjs?v=14';
 
 const FIXED_DT = 1 / 120;
 
@@ -250,17 +250,25 @@ export function createBoardAdapter({
   function onPointerDown(e) {
     if (paused || mode !== 'live' || !sim) return;
     if (e.button !== undefined && e.button !== 0) return;
+    if (activePointerId !== null) return; // ignore extra fingers while one is already holding
+    if (e.target && typeof e.target.closest === 'function' && e.target.closest('button')) return;
     audio?.unlock();
     activePointerId = e.pointerId;
-    try { boardCanvas.setPointerCapture(e.pointerId); } catch {}
+    try { (playEl || boardCanvas).setPointerCapture(e.pointerId); } catch {}
+    if (e.cancelable) e.preventDefault();
     sim.press();
     handleSimEvents();
   }
   function onPointerUp(e) {
-    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    if (activePointerId === null) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
     activePointerId = null;
     sim?.release();
   }
+  function onWindowBlur() {
+    if (activePointerId !== null) { activePointerId = null; sim?.release(); }
+  }
+  function onContextMenu(e) { e.preventDefault(); }
   function onKeyDown(e) {
     if (e.code === 'Space' && !e.repeat && !paused && mode === 'live' && sim) {
       e.preventDefault();
@@ -271,9 +279,12 @@ export function createBoardAdapter({
   }
   function onKeyUp(e) { if (e.code === 'Space' && sim) sim.release(); }
 
-  boardCanvas.addEventListener('pointerdown', onPointerDown);
+  const pointerTarget = playEl || boardCanvas;
+  pointerTarget.addEventListener('pointerdown', onPointerDown);
+  pointerTarget.addEventListener('contextmenu', onContextMenu);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
+  window.addEventListener('blur', onWindowBlur);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
 
@@ -295,10 +306,19 @@ export function createBoardAdapter({
     }
   }
 
+  let sizeCheckTick = 0;
+
   function loop(now) {
     if (destroyed) return;
     rafId = requestAnimationFrame(loop);
     if (paused || document.hidden || mode === 'idle') { lastNow = now; return; }
+    // Mobile browsers change the visual viewport (URL bar, rotation) without always firing resize
+    if (++sizeCheckTick >= 20) {
+      sizeCheckTick = 0;
+      if (stageEl.clientWidth > 0 && (stageEl.clientWidth !== w || stageEl.clientHeight !== h || playEl.clientWidth !== ovW || playEl.clientHeight !== ovH)) {
+        resize();
+      }
+    }
     if (frameStart === null) frameStart = now;
     frameCount++;
     if (now - frameStart >= 500) {
@@ -433,9 +453,11 @@ export function createBoardAdapter({
     destroy() {
       destroyed = true;
       cancelAnimationFrame(rafId);
-      boardCanvas.removeEventListener('pointerdown', onPointerDown);
+      pointerTarget.removeEventListener('pointerdown', onPointerDown);
+      pointerTarget.removeEventListener('contextmenu', onContextMenu);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('blur', onWindowBlur);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     },

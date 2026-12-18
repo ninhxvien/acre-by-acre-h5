@@ -2,7 +2,7 @@
  * Popup manager for Acre by Acre — rebuilt to match the reference video:
  * Daily calendar, Settings, NO ADS, SO CLOSE! (lose), How to Play, Support, Restore.
  */
-import { svgMarkup } from './ui-icons.mjs?v=13';
+import { svgMarkup } from './ui-icons.mjs?v=14';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);

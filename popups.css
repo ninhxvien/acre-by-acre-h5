@@ -3,6 +3,7 @@
   width: min(86vw, 340px);
   width: min(78cqw, 332px);
   max-width: 92vw;
+  max-height: 92vh;
   max-height: 92dvh;
   padding: 0; margin: auto; border: 0; background: transparent; overflow: visible;
   color: #fff; font-family: var(--font-ui, "Fredoka", sans-serif);
@@ -24,7 +25,8 @@
     linear-gradient(135deg, #ff4fd8 0%, #a54dff 35%, #4d8dff 72%, #ff4fd8 100%) border-box;
   box-shadow: 0 0 22px rgba(150, 70, 255, 0.55), inset 0 0 0 1.5px rgba(140, 110, 255, 0.35), 0 20px 44px rgba(0, 0, 0, 0.6);
   animation: v-pop-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  max-height: 90dvh; overflow-y: auto; overflow-x: hidden;
+  max-height: 90vh; max-height: 90dvh; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; touch-action: pan-y;
 }
 @keyframes v-pop-in {
   0% { opacity: 0; transform: translateY(18px) scale(0.78); }
@@ -53,6 +55,8 @@
   color: #fff; font-size: 18px; font-weight: 800; line-height: 1; padding: 0;
   display: grid; place-items: center;
 }
+/* Larger invisible touch target around the small close button (44px+) */
+.v-close::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 .v-close[hidden] { display: none !important; }
 
 .v-title {

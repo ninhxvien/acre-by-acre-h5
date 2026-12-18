@@ -10,7 +10,7 @@ let cachedDataset = null;
 export async function loadAcreDataset() {
   if (cachedDataset) return cachedDataset;
   if (typeof window !== 'undefined' && typeof fetch === 'function') {
-    const res = await fetch('./core/levels-100.json?v=13');
+    const res = await fetch('./core/levels-100.json?v=14');
     if (!res.ok) throw new Error(`Failed to load Acre levels (${res.status})`);
     cachedDataset = await res.json();
     return cachedDataset;

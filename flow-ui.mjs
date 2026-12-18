@@ -3,7 +3,7 @@
  * big neon outlined "Acre by Acre" logo (SVG), ADS badge, top-right gear,
  * and 3 large pill buttons: Level X >, Daily Challenge >, Endless Mode (lock until Lv 51).
  */
-import { svgIcon, svgMarkup } from './ui-icons.mjs?v=13';
+import { svgIcon, svgMarkup } from './ui-icons.mjs?v=14';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);

@@ -8,8 +8,8 @@
  * - Daily field-to-field diagonal transition with glowing link path & white ring node
  * - Rainbow "DAILY CLEAR!" / "LEVEL CLEAR!" celebration text
  */
-import { insetPoly } from './polygon.mjs?v=13';
-import { drawDrifter, drawGhost } from './neon-sprites.mjs?v=13';
+import { insetPoly } from './polygon.mjs?v=14';
+import { drawDrifter, drawGhost } from './neon-sprites.mjs?v=14';
 
 const TAU = Math.PI * 2;
 const CLEAR_COLORS = ['#ff4d6d', '#ff9a3d', '#ffe14d', '#a7f24d', '#5cd6ff', '#a25bff', '#ff47a3', '#ff8a3d', '#ffe14d', '#5ee86a', '#5cd6ff', '#ff5fa8'];
@@ -483,9 +483,17 @@ export function renderAcreFrame({
 
 function renderOverlayEffects(ov, ovW, ovH, { confetti, animTime, hitFx, hitX, hitY, size }) {
   if (!ov) return;
+  const hasHit = Boolean(hitFx && hitFx.age >= 0.42 && hitFx.age < 1.45);
+  const hasConfetti = Boolean(confetti && confetti.length);
+  // Mobile perf: skip the full-screen clear on frames where the overlay has nothing to draw
+  if (!hasHit && !hasConfetti) {
+    if (ov.__dirty) { ov.clearRect(0, 0, ovW, ovH); ov.__dirty = false; }
+    return;
+  }
   ov.clearRect(0, 0, ovW, ovH);
+  ov.__dirty = true;
   // Full-screen maroon tint + expanding bubble rings ~0.45s after a hit (matches video 0:35-0:38)
-  if (hitFx && hitFx.age >= 0.42 && hitFx.age < 1.45) {
+  if (hasHit) {
     const age = hitFx.age;
     const v = (age - 0.42) / 1.03;
     const strength = v < 0.2 ? v / 0.2 : 1 - (v - 0.2) / 0.8;
