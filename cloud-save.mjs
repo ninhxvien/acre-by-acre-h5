@@ -6,7 +6,7 @@
  * same key as the local save so existing localStorage progress is migrated on first boot.
  * In web mode platform.cloudGet/cloudSet are safe no-ops / localStorage fallbacks.
  */
-import { sanitizePlayer, STORAGE_KEY } from './player.mjs?v=18';
+import { sanitizePlayer, STORAGE_KEY } from './player.mjs?v=19';
 
 export const CLOUD_KEY = STORAGE_KEY;
 

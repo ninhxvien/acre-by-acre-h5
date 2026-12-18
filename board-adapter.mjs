@@ -3,10 +3,10 @@
  * Handles: 120 Hz fixed-timestep simulation, Daily 3-field sequence + diagonal field transition,
  * animated progress %, combo praise texts, quarantined virus ghost outlines, hit overlay VFX, win celebration.
  */
-import { createAcreSim } from './core/acre-sim.mjs?v=18';
-import { getPaletteForLevel, PALETTES } from './core/palettes.mjs?v=18';
-import { polygonCentroid } from './core/polygon.mjs?v=18';
-import { renderAcreFrame } from './core/neon-render.mjs?v=18';
+import { createAcreSim } from './core/acre-sim.mjs?v=19';
+import { getPaletteForLevel, PALETTES } from './core/palettes.mjs?v=19';
+import { polygonCentroid } from './core/polygon.mjs?v=19';
+import { renderAcreFrame } from './core/neon-render.mjs?v=19';
 
 const FIXED_DT = 1 / 120;
 

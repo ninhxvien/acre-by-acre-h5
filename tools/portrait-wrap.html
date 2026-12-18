@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Quarantine Cut portrait capture wrapper</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #02061a; }
+  #wrap { position: absolute; left: 0; top: 0; width: 432px; height: 648px; transform-origin: 0 0; transform: scale(2.5); }
+  iframe { width: 432px; height: 648px; border: 0; display: block; }
+</style></head>
+<body><div id="wrap"><iframe id="f"></iframe></div>
+<script>
+  // 432x648 CSS phone viewport at 2.5x = 1080x1620 device pixels, scaled by CSS transform so
+  // CDP screencast (which outputs CSS pixels) captures a crisp 1080x1620 video stream.
+  const v = new URLSearchParams(location.search).get('v') || '';
+  document.getElementById('f').src = '/?cg=1' + (v ? '&v=' + encodeURIComponent(v) : '');
+</script>
+</body></html>

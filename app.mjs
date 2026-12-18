@@ -4,17 +4,17 @@
  * Home (Level / Daily / Endless locked) -> Settings / Daily calendar -> Daily outbreak splash
  * -> Gameplay (HUD, combo meter, 3 Daily fields) -> SO CLOSE! / REVIVE! / ZONE CLEAR!
  */
-import { GAME_CONFIG } from './config.mjs?v=18';
-import { buildLevelList, newProgress, nextUncompleted, completeLevel } from './flow-state.mjs?v=18';
-import { calendarDayKey, loadPlayer, savePlayer, syncLives, getDailyStatus, STORAGE_KEY } from './player.mjs?v=18';
-import { CLOUD_KEY, mergeSaves } from './cloud-save.mjs?v=18';
-import { createAudio } from './audio.mjs?v=18';
-import { createBoardAdapter } from './board-adapter.mjs?v=18';
-import { createPopupManager } from './popup-ui.mjs?v=18';
-import { renderHome } from './flow-ui.mjs?v=18';
-import { loadAcreDataset, getLevelSpec, getDailyFields, getEndlessLevelSpec, formatDailyLabel } from './core/level-data.mjs?v=18';
-import { PALETTES } from './core/palettes.mjs?v=18';
-import { createPlatform } from './platform.mjs?v=18';
+import { GAME_CONFIG } from './config.mjs?v=19';
+import { buildLevelList, newProgress, nextUncompleted, completeLevel } from './flow-state.mjs?v=19';
+import { calendarDayKey, loadPlayer, savePlayer, syncLives, getDailyStatus, STORAGE_KEY } from './player.mjs?v=19';
+import { CLOUD_KEY, mergeSaves } from './cloud-save.mjs?v=19';
+import { createAudio } from './audio.mjs?v=19';
+import { createBoardAdapter } from './board-adapter.mjs?v=19';
+import { createPopupManager } from './popup-ui.mjs?v=19';
+import { renderHome } from './flow-ui.mjs?v=19';
+import { loadAcreDataset, getLevelSpec, getDailyFields, getEndlessLevelSpec, formatDailyLabel } from './core/level-data.mjs?v=19';
+import { PALETTES } from './core/palettes.mjs?v=19';
+import { createPlatform } from './platform.mjs?v=19';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

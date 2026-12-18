@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlatform, isCrazyGamesHost } from '../platform.mjs?v=18';
+import { createPlatform, isCrazyGamesHost } from '../platform.mjs?v=19';
 
 function fakeWin({ host = 'example.com', search = '', sdk = null, onAppend } = {}) {
   const store = new Map();
@@ -64,8 +64,8 @@ test('isCrazyGamesHost matches CG domains and app origins only', () => {
 });
 
 test('web mode: safe no-ops, no SDK init, no ad or script side effects', async () => {
-  const win = fakeWin({ host: 'ninhxvien.github.io', search: '?v=18' });
-  const platform = createPlatform({ win, search: '?v=18' });
+  const win = fakeWin({ host: 'ninhxvien.github.io', search: '?v=19' });
+  const platform = createPlatform({ win, search: '?v=19' });
   const res = await platform.init();
   assert.deepEqual(res, { mode: 'web', cg: false, mock: false });
   assert.equal(platform.isCG(), false);

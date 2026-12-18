@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizePlayer, newPlayer } from '../player.mjs?v=18';
-import { mergeSaves, parseSave, CLOUD_KEY } from '../cloud-save.mjs?v=18';
+import { sanitizePlayer, newPlayer } from '../player.mjs?v=19';
+import { mergeSaves, parseSave, CLOUD_KEY } from '../cloud-save.mjs?v=19';
 
 const makeSave = (updatedAt, extra = {}) => ({
   ...newPlayer(updatedAt),

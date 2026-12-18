@@ -1,0 +1,427 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Quarantine Cut cover builder</title>
+<style>
+  @font-face { font-family: "Titan One"; font-style: normal; font-weight: 400; src: url("../assets/fonts/titan-one.woff2") format("woff2"); }
+  @font-face { font-family: "Fredoka"; font-style: normal; font-weight: 600 700; src: url("../assets/fonts/fredoka.woff2") format("woff2"); }
+  html, body { margin: 0; padding: 0; background: #02061a; overflow: hidden; }
+  .stage { position: relative; overflow: hidden; background: #040a26; }
+  .bg { position: absolute; inset: 0; }
+  .bg-base {
+    background:
+      radial-gradient(900px 700px at 18% 22%, rgba(36, 96, 255, 0.30), transparent 62%),
+      radial-gradient(880px 760px at 86% 76%, rgba(255, 60, 170, 0.20), transparent 64%),
+      radial-gradient(700px 600px at 76% 16%, rgba(120, 70, 255, 0.22), transparent 60%),
+      radial-gradient(1200px 900px at 50% 50%, #0a1650 0%, #050c2e 46%, #02061a 100%);
+  }
+  .grid-floor {
+    position: absolute; left: -25%; right: -25%; bottom: -12%; height: 58%;
+    transform: perspective(620px) rotateX(64deg); transform-origin: 50% 100%;
+    background-image:
+      linear-gradient(rgba(92, 232, 255, 0.18) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(92, 232, 255, 0.18) 1.5px, transparent 1.5px);
+    background-size: 74px 74px;
+    -webkit-mask-image: radial-gradient(ellipse 62% 82% at 50% 100%, #000 10%, transparent 72%);
+    mask-image: radial-gradient(ellipse 62% 82% at 50% 100%, #000 10%, transparent 72%);
+    opacity: 0.75;
+  }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 82% 78% at 50% 46%, transparent 55%, rgba(1, 3, 16, 0.72) 100%); }
+  .stars { position: absolute; inset: 0; }
+  .stars i { position: absolute; border-radius: 50%; background: #cfeaff; opacity: 0.7; box-shadow: 0 0 6px rgba(140, 220, 255, 0.8); }
+
+  .title { position: absolute; z-index: 6; transform: rotate(-3deg); transform-origin: 50% 50%; text-align: center; }
+  .title .line { display: block; font-family: "Titan One", "Fredoka", sans-serif; font-weight: 400; line-height: 0.9; white-space: nowrap; }
+  .t-q {
+    background: linear-gradient(180deg, #e9feff 0%, #8bf5ff 30%, #34d4ff 60%, #1d8dff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter:
+      drop-shadow(2px 0 0 #082258) drop-shadow(-2px 0 0 #082258) drop-shadow(0 2px 0 #082258) drop-shadow(0 -2px 0 #082258)
+      drop-shadow(0 7px 0 #0b318f) drop-shadow(0 12px 0 #071e5e) drop-shadow(0 0 26px rgba(64, 220, 255, 0.55));
+  }
+  .t-c {
+    position: relative; display: inline-block;
+    background: linear-gradient(180deg, #fff7b8 0%, #ffe15a 26%, #ffc22e 58%, #ff8f1c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter:
+      drop-shadow(2.5px 0 0 #6a2500) drop-shadow(-2.5px 0 0 #6a2500) drop-shadow(0 2.5px 0 #6a2500) drop-shadow(0 -2.5px 0 #6a2500)
+      drop-shadow(0 9px 0 #8f3600) drop-shadow(0 15px 0 #4c1a00) drop-shadow(0 0 28px rgba(255, 175, 40, 0.55));
+  }
+  .slash { position: absolute; pointer-events: none; z-index: 7; transform-origin: 50% 50%; }
+  .slash .beam {
+    position: absolute; inset: 0; border-radius: 999px;
+    background: linear-gradient(90deg, transparent 0%, rgba(125, 245, 255, 0.0) 4%, #7df6ff 16%, #ffffff 50%, #7df6ff 84%, rgba(125, 245, 255, 0) 96%, transparent 100%);
+    box-shadow: 0 0 26px 8px rgba(80, 225, 255, 0.65), 0 0 70px 22px rgba(60, 160, 255, 0.35);
+  }
+  .spark { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; z-index: 8; }
+  .spark svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 8px rgba(140, 240, 255, 0.9)); }
+
+  .arena { position: absolute; z-index: 4; }
+  .arena svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .deco { position: absolute; z-index: 2; }
+  .deco svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .glow-orb { position: absolute; border-radius: 50%; z-index: 1; filter: blur(8px); }
+
+  /* ---------- LANDSCAPE 1920 x 1080 ---------- */
+  .layout-landscape .stage, .stage.layout-landscape { width: 1920px; height: 1080px; }
+  .layout-landscape .title { left: 92px; top: 308px; text-align: left; }
+  .layout-landscape .t-q { font-size: 131px; letter-spacing: 0.005em; }
+  .layout-landscape .t-c { font-size: 252px; margin-top: 10px; margin-left: 10px; }
+  .layout-landscape .slash { width: 474px; height: 20px; left: 98px; top: 470px; transform: rotate(-9deg); }
+  .layout-landscape .arena { left: 935px; top: 84px; width: 912px; height: 912px; }
+  .layout-landscape .glow-clean { left: 250px; top: 560px; width: 700px; height: 560px; background: radial-gradient(circle, rgba(62, 240, 200, 0.24), transparent 65%); }
+  .layout-landscape .glow-pink { left: 1390px; top: 160px; width: 760px; height: 620px; background: radial-gradient(circle, rgba(255, 60, 170, 0.26), transparent 65%); }
+  .layout-landscape .deco-a { left: 730px; top: 930px; width: 120px; height: 120px; opacity: 0.9; }
+  .layout-landscape .deco-b { left: 1780px; top: 60px; width: 150px; height: 150px; opacity: 0.85; }
+  .layout-landscape .deco-c { left: 60px; top: 880px; width: 150px; height: 150px; opacity: 0.55; }
+
+  /* ---------- PORTRAIT 800 x 1200 ---------- */
+  .layout-portrait .stage, .stage.layout-portrait { width: 800px; height: 1200px; }
+  .layout-portrait .title { left: 0; right: 0; top: 74px; transform: rotate(-2.5deg); }
+  .layout-portrait .t-q { font-size: 93px; }
+  .layout-portrait .t-c { font-size: 204px; margin-top: 12px; }
+  .layout-portrait .slash { width: 420px; height: 18px; left: 190px; top: 326px; transform: rotate(-9deg); }
+  .layout-portrait .arena { left: 62px; top: 372px; width: 676px; height: 676px; }
+  .layout-portrait .glow-clean { left: 40px; top: 640px; width: 520px; height: 520px; background: radial-gradient(circle, rgba(62, 240, 200, 0.26), transparent 65%); }
+  .layout-portrait .glow-pink { left: 330px; top: 400px; width: 520px; height: 520px; background: radial-gradient(circle, rgba(255, 60, 170, 0.26), transparent 65%); }
+  .layout-portrait .deco-a { left: 30px; top: 1060px; width: 116px; height: 116px; opacity: 0.9; }
+  .layout-portrait .deco-b { left: 678px; top: 1032px; width: 108px; height: 108px; opacity: 0.85; }
+  .layout-portrait .deco-c { left: 6px; top: 232px; width: 100px; height: 100px; opacity: 0.8; }
+
+  /* ---------- SQUARE 800 x 800 ---------- */
+  .layout-square .stage, .stage.layout-square { width: 800px; height: 800px; }
+  .layout-square .title { left: 0; right: 0; top: 30px; transform: rotate(-2.5deg); }
+  .layout-square .t-q { font-size: 76px; }
+  .layout-square .t-c { font-size: 164px; margin-top: 10px; }
+  .layout-square .slash { width: 350px; height: 15px; left: 225px; top: 234px; transform: rotate(-9deg); }
+  .layout-square .arena { left: 112px; top: 240px; width: 576px; height: 576px; }
+  .layout-square .glow-clean { left: 120px; top: 430px; width: 440px; height: 440px; background: radial-gradient(circle, rgba(62, 240, 200, 0.25), transparent 65%); }
+  .layout-square .glow-pink { left: 360px; top: 270px; width: 440px; height: 440px; background: radial-gradient(circle, rgba(255, 60, 170, 0.25), transparent 65%); }
+  .layout-square .deco-a { left: 14px; top: 660px; width: 96px; height: 96px; opacity: 0.9; }
+  .layout-square .deco-b { left: 698px; top: 656px; width: 92px; height: 92px; opacity: 0.85; }
+  .layout-square .deco-c { left: 700px; top: 26px; width: 104px; height: 104px; opacity: 0.8; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bg bg-base"></div>
+  <div class="grid-floor"></div>
+  <div class="glow-orb glow-clean"></div>
+  <div class="glow-orb glow-pink"></div>
+  <div class="stars" id="stars"></div>
+  <div class="deco deco-a" id="deco-a"></div>
+  <div class="deco deco-b" id="deco-b"></div>
+  <div class="deco deco-c" id="deco-c"></div>
+  <div class="arena" id="arena"></div>
+  <div class="title" id="title">
+    <span class="line t-q">QUARANTINE</span>
+    <span class="line t-c">CUT</span>
+  </div>
+  <div class="slash" id="slash"><div class="beam"></div></div>
+  <div class="spark" id="sp1" style="left:0;top:0"></div>
+  <div class="spark" id="sp2" style="left:0;top:0"></div>
+  <div class="vignette"></div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const layout = q.get('layout') || 'landscape';
+  const stage = document.getElementById('stage');
+  stage.classList.add(`layout-${layout}`);
+  const hires = Number(q.get('scale') || 1);
+  if (hires !== 1) { stage.style.transform = `scale(${hires})`; stage.style.transformOrigin = '0 0'; }
+
+  let seed = 20261218;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+
+  // ---- stars ----
+  const stars = document.getElementById('stars');
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  for (let i = 0; i < 64; i++) {
+    const s = document.createElement('i');
+    const size = 1.5 + rnd() * 2.6;
+    s.style.cssText = `left:${(rnd() * sw).toFixed(0)}px;top:${(rnd() * sh).toFixed(0)}px;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;opacity:${(0.25 + rnd() * 0.55).toFixed(2)};`;
+    stars.appendChild(s);
+  }
+
+  // ---- spiky virus generator (chunky glossy cartoon) ----
+  function spikes(cx, cy, r, n, tip, base, rot = 0) {
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      const a = rot + (i / n) * Math.PI * 2;
+      const w = (Math.PI / n) * 0.62;
+      const bx = Math.cos(a) * base, by = Math.sin(a) * base;
+      const p1 = [cx + Math.cos(a - w) * base, cy + Math.sin(a - w) * base];
+      const p2 = [cx + Math.cos(a + w) * base, cy + Math.sin(a + w) * base];
+      const tx = cx + Math.cos(a) * tip, ty = cy + Math.sin(a) * tip;
+      out += `<path d="M ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} Q ${(cx + Math.cos(a - w * 0.45) * (tip * 0.96)).toFixed(1)} ${(cy + Math.sin(a - w * 0.45) * (tip * 0.96)).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)} Q ${(cx + Math.cos(a + w * 0.45) * (tip * 0.96)).toFixed(1)} ${(cy + Math.sin(a + w * 0.45) * (tip * 0.96)).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)} Z" fill="url(#spikeGrad)" stroke="#5d0a44" stroke-width="${(r * 0.085).toFixed(1)}" stroke-linejoin="round"/>`;
+    }
+    return out;
+  }
+  function eyes(cx, cy, r, look = [0.25, 0.1], mood = 'angry', scale = 1) {
+    const ex = r * 0.34 * scale, ey = -r * 0.08 * scale, erx = r * 0.23 * scale, ery = r * 0.27 * scale;
+    let out = '';
+    for (const s of [-1, 1]) {
+      const x = cx + s * ex, y = cy + ey;
+      out += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${erx.toFixed(1)}" ry="${ery.toFixed(1)}" fill="#fff" stroke="#5d0a44" stroke-width="${(r * 0.06).toFixed(1)}"/>`;
+      const px = x + look[0] * erx, py = y + look[1] * ery;
+      out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(erx * 0.52).toFixed(1)}" fill="#1c0830"/>`;
+      out += `<circle cx="${(px - erx * 0.2).toFixed(1)}" cy="${(py - ery * 0.24).toFixed(1)}" r="${(erx * 0.2).toFixed(1)}" fill="#fff"/>`;
+      if (mood === 'angry') {
+        const bx1 = x - s * erx * 1.15, bx2 = x + s * erx * 0.9;
+        const by1 = y - ery * 1.25, by2 = y - ery * 0.62;
+        out += `<path d="M ${bx1.toFixed(1)} ${by1.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)}" stroke="#5d0a44" stroke-width="${(r * 0.115).toFixed(1)}" stroke-linecap="round"/>`;
+      }
+    }
+    return out;
+  }
+  function mouth(cx, cy, r, kind = 'open', scale = 1) {
+    const my = cy + r * 0.36 * scale;
+    if (kind === 'open') {
+      return `<ellipse cx="${cx}" cy="${my.toFixed(1)}" rx="${(r * 0.22 * scale).toFixed(1)}" ry="${(r * 0.17 * scale).toFixed(1)}" fill="#3a0828" stroke="#5d0a44" stroke-width="${(r * 0.06).toFixed(1)}"/><path d="M ${(cx - r * 0.11 * scale).toFixed(1)} ${(my + r * 0.08 * scale).toFixed(1)} Q ${cx} ${(my + r * 0.19 * scale).toFixed(1)} ${(cx + r * 0.11 * scale).toFixed(1)} ${(my + r * 0.08 * scale).toFixed(1)} Z" fill="#ff7d95"/>`;
+    }
+    if (kind === 'teeth') {
+      return `<path d="M ${(cx - r * 0.3 * scale).toFixed(1)} ${(my - r * 0.05 * scale).toFixed(1)} Q ${cx} ${(my + r * 0.26 * scale).toFixed(1)} ${(cx + r * 0.3 * scale).toFixed(1)} ${(my - r * 0.05 * scale).toFixed(1)} Z" fill="#3a0828" stroke="#5d0a44" stroke-width="${(r * 0.06).toFixed(1)}" stroke-linejoin="round"/><path d="M ${(cx - r * 0.19 * scale).toFixed(1)} ${(my + r * 0.03 * scale).toFixed(1)} L ${(cx - r * 0.13 * scale).toFixed(1)} ${(my + r * 0.15 * scale).toFixed(1)} L ${(cx - r * 0.05 * scale).toFixed(1)} ${(my + r * 0.05 * scale).toFixed(1)} Z M ${(cx + r * 0.19 * scale).toFixed(1)} ${(my + r * 0.03 * scale).toFixed(1)} L ${(cx + r * 0.13 * scale).toFixed(1)} ${(my + r * 0.15 * scale).toFixed(1)} L ${(cx + r * 0.05 * scale).toFixed(1)} ${(my + r * 0.05 * scale).toFixed(1)} Z" fill="#fff"/>`;
+    }
+    return `<path d="M ${(cx - r * 0.22 * scale).toFixed(1)} ${(my - r * 0.05 * scale).toFixed(1)} Q ${cx} ${(my + r * 0.14 * scale).toFixed(1)} ${(cx + r * 0.22 * scale).toFixed(1)} ${(my - r * 0.05 * scale).toFixed(1)}" fill="none" stroke="#5d0a44" stroke-width="${(r * 0.095).toFixed(1)}" stroke-linecap="round"/>`;
+  }
+  function spikyVirus({ cx, cy, r, n = 12, rot = 0.12, look = [0.25, 0.1], mood = 'angry', m = 'open', hue = 'pink', glow = true, opacity = 1, ghost = false }) {
+    const gid = `b${Math.round(cx)}_${Math.round(cy)}_${Math.round(r)}`;
+    const stops = hue === 'violet'
+      ? ['#c9a6ff', '#9b5cff', '#6a2ae0']
+      : hue === 'coral'
+        ? ['#ffb199', '#ff5d7a', '#d4246e']
+        : ['#ffb0e0', '#ff3fa4', '#c2147a'];
+    const ghostFill = ghost ? 'rgba(170, 245, 255, 0.10)' : `url(#body-${gid})`;
+    const stroke = ghost ? '#baf6ff' : '#5d0a44';
+    let s = `<g opacity="${opacity}" ${glow && !ghost ? 'filter="url(#vGlow)"' : ''}>`;
+    if (!ghost) {
+      s += `<defs><radialGradient id="body-${gid}" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="${stops[0]}"/><stop offset="0.55" stop-color="${stops[1]}"/><stop offset="1" stop-color="${stops[2]}"/></radialGradient></defs>`;
+    } else {
+      s += `<defs><radialGradient id="body-${gid}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(190,248,255,0.16)"/><stop offset="1" stop-color="rgba(190,248,255,0.04)"/></radialGradient></defs>`;
+    }
+    s += spikes(cx, cy, r, n, r * 1.34, r * 0.86, rot);
+    s += `<circle cx="${cx}" cy="${cy}" r="${(r * 0.90).toFixed(1)}" fill="${ghostFill}" stroke="${stroke}" stroke-width="${(r * (ghost ? 0.085 : 0.075)).toFixed(1)}"/>`;
+    if (!ghost) {
+      // glossy highlight
+      s += `<ellipse cx="${(cx - r * 0.3).toFixed(1)}" cy="${(cy - r * 0.42).toFixed(1)}" rx="${(r * 0.34).toFixed(1)}" ry="${(r * 0.17).toFixed(1)}" fill="rgba(255,255,255,0.42)" transform="rotate(-24 ${(cx - r * 0.3).toFixed(1)} ${(cy - r * 0.42).toFixed(1)})"/>`;
+      s += eyes(cx, cy, r, look, mood);
+      s += mouth(cx, cy, r, m);
+    } else {
+      // ghost X eyes + dashed inner ring
+      s += `<circle cx="${cx}" cy="${cy}" r="${(r * 0.62).toFixed(1)}" fill="none" stroke="rgba(200,250,255,0.55)" stroke-width="${(r * 0.06).toFixed(1)}" stroke-dasharray="${(r * 0.16).toFixed(1)} ${(r * 0.14).toFixed(1)}"/>`;
+      for (const sx of [-1, 1]) {
+        const x = cx + sx * r * 0.3, y = cy - r * 0.06, k = r * 0.13;
+        s += `<path d="M ${x - k} ${y - k} L ${x + k} ${y + k} M ${x + k} ${y - k} L ${x - k} ${y + k}" stroke="#c9fbff" stroke-width="${(r * 0.085).toFixed(1)}" stroke-linecap="round"/>`;
+      }
+    }
+    s += '</g>';
+    return s;
+  }
+  function sRune({ cx, cy, size = 46, rot = -8, look = [-0.25, 0.1] }) {
+    const s = size;
+    let out = `<g transform="rotate(${rot} ${cx} ${cy})" filter="url(#vGlow)">`;
+    out += `<rect x="${cx - s}" y="${cy - s}" width="${s * 2}" height="${s * 2}" rx="${s * 0.42}" fill="url(#body-srune)" stroke="#5d0a44" stroke-width="${s * 0.11}"/>`;
+    out += `<text x="${cx}" y="${cy + s * 0.06}" text-anchor="middle" dominant-baseline="middle" font-family="Titan One, sans-serif" font-size="${s * 1.5}" fill="#fff" stroke="#5d0a44" stroke-width="${s * 0.07}" paint-order="stroke" style="letter-spacing:0">S</text>`;
+    out += `<ellipse cx="${cx - s * 0.42}" cy="${cy - s * 0.52}" rx="${s * 0.3}" ry="${s * 0.14}" fill="rgba(255,255,255,0.4)" transform="rotate(-24 ${cx - s * 0.42} ${cy - s * 0.52})"/>`;
+    out += '</g>';
+    return out;
+  }
+  function swirlVirus({ cx, cy, r = 40, look = [-0.2, 0.1] }) {
+    let out = `<g filter="url(#vGlow)">`;
+    out += `<circle cx="${cx}" cy="${cy}" r="${r * 1.08}" fill="url(#body-swirl)" stroke="#5d0a44" stroke-width="${r * 0.11}"/>`;
+    out += `<path d="M ${cx + r * 0.52} ${cy - r * 0.08} A ${r * 0.55} ${r * 0.55} 0 1 0 ${cx - r * 0.12} ${cy + r * 0.54}" fill="none" stroke="#fff" stroke-width="${r * 0.12}" stroke-linecap="round" opacity="0.92"/>`;
+    out += `<circle cx="${cx - r * 0.05}" cy="${cy - r * 0.02}" r="${r * 0.2}" fill="#fff" stroke="#5d0a44" stroke-width="${r * 0.06}"/><circle cx="${cx - r * 0.05 + look[0] * r * 0.15}" cy="${cy - r * 0.02 + look[1] * r * 0.15}" r="${r * 0.1}" fill="#1c0830"/>`;
+    out += `<ellipse cx="${cx - r * 0.42}" cy="${cy - r * 0.56}" rx="${r * 0.26}" ry="${r * 0.13}" fill="rgba(255,255,255,0.42)" transform="rotate(-26 ${cx - r * 0.42} ${cy - r * 0.56})"/>`;
+    out += '</g>';
+    return out;
+  }
+  function starSpark(x, y, s, color = '#d9fbff') {
+    return `<path d="M ${x} ${y - s} Q ${x + s * 0.16} ${y - s * 0.16} ${x + s} ${y} Q ${x + s * 0.16} ${y + s * 0.16} ${x} ${y + s} Q ${x - s * 0.16} ${y + s * 0.16} ${x - s} ${y} Q ${x - s * 0.16} ${y - s * 0.16} ${x} ${y - s} Z" fill="${color}"/>`;
+  }
+  function dotBurst(x, y, n, rad, color) {
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * Math.PI * 2, d = rad * (0.35 + rnd() * 0.65);
+      out += `<circle cx="${(x + Math.cos(a) * d).toFixed(1)}" cy="${(y + Math.sin(a) * d).toFixed(1)}" r="${(2 + rnd() * 3.6).toFixed(1)}" fill="${color}" opacity="${(0.45 + rnd() * 0.5).toFixed(2)}"/>`;
+    }
+    return out;
+  }
+
+  // ---- hero arena SVG ----
+  const CX = 400, CY = 400, R = 312;
+  const hexPts = Array.from({ length: 6 }, (_, i) => {
+    const a = (-90 + i * 60) * Math.PI / 180;
+    return [CX + Math.cos(a) * R, CY + Math.sin(a) * R];
+  });
+  function roundedPoly(pts, r) {
+    const n = pts.length; let d = '';
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+      const v1 = [p0[0] - p1[0], p0[1] - p1[1]], v2 = [p2[0] - p1[0], p2[1] - p1[1]];
+      const l1 = Math.hypot(v1[0], v1[1]), l2 = Math.hypot(v2[0], v2[1]);
+      const a = [p1[0] + v1[0] / l1 * r, p1[1] + v1[1] / l1 * r];
+      const b = [p1[0] + v2[0] / l2 * r, p1[1] + v2[1] / l2 * r];
+      d += (i === 0 ? `M ${a[0].toFixed(1)} ${a[1].toFixed(1)} ` : `L ${a[0].toFixed(1)} ${a[1].toFixed(1)} `);
+      d += `Q ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)} `;
+    }
+    return d + 'Z';
+  }
+  const hexPath = roundedPoly(hexPts, 40);
+  const hexInner = roundedPoly(hexPts.map(([x, y]) => [CX + (x - CX) * 0.935, CY + (y - CY) * 0.935]), 36);
+
+  // Laser from left edge to right edge (through the two vertical edges)
+  const P1 = [hexPts[4][0], 300];      // left edge (x = 124.6)
+  const P2 = [hexPts[1][0], 506];      // right edge (x = 675.4)
+  const dxl = P2[0] - P1[0], dyl = P2[1] - P1[1], dl = Math.hypot(dxl, dyl);
+  const ux = dxl / dl, uy = dyl / dl;
+  const ext = 66;
+  const L1 = [P1[0] - ux * ext, P1[1] - uy * ext];
+  const L2 = [P2[0] + ux * ext, P2[1] + uy * ext];
+  // clean side = below the line; infected side = above
+  const cleanPoly = [P1, P2, hexPts[2], hexPts[3], hexPts[4]];
+  const infPoly = [[P1[0] - ux * 30, P1[1] - uy * 30], [L2[0], L2[1]], [P2[0], P2[1]], hexPts[1], hexPts[0], hexPts[5], [hexPts[4][0] + 1, hexPts[4][1]], [P1[0] - ux * 30, hexPts[4][1] - 40], [P1[0] - ux * 30, P1[1] - uy * 30]];
+  const infClean = [[P1[0], P1[1]], [P1[0], hexPts[5][1]], hexPts[0], hexPts[1], P2, [P2[0], P2[1]]];
+  // simpler: infected triangle-ish region: left-edge top → top vertex → right upper vertex → P2 → back along laser to P1
+  const infPoly2 = [[P1[0], P1[1]], [P1[0], hexPts[5][1]], hexPts[0], hexPts[1], [P2[0], P2[1]]];
+  const cleanPoly2 = [[P1[0], P1[1]], [P2[0], P2[1]], [P2[0] + 0, hexPts[2][1]], hexPts[3], [hexPts[4][0], hexPts[4][1]], [P1[0], P1[1]]];
+  const ptsStr = arr => arr.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+
+  // orb position at P1 on the border
+  const orb = { x: P1[0], y: P1[1] };
+  const sliceFlash = { x: 556, y: 455 }; // where laser meets lower-right area
+
+  let svg = `
+  <svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="borderGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#5cecff"/><stop offset="0.38" stop-color="#7f6bff"/>
+        <stop offset="0.72" stop-color="#ff4fd8"/><stop offset="1" stop-color="#ffb03c"/>
+      </linearGradient>
+      <radialGradient id="cleanFill" cx="30%" cy="72%" r="80%">
+        <stop offset="0" stop-color="#5cf2d6" stop-opacity="0.62"/>
+        <stop offset="0.55" stop-color="#2a8dff" stop-opacity="0.34"/>
+        <stop offset="1" stop-color="#1b3fd8" stop-opacity="0.24"/>
+      </radialGradient>
+      <radialGradient id="infFill" cx="72%" cy="24%" r="82%">
+        <stop offset="0" stop-color="#ff4fb4" stop-opacity="0.46"/>
+        <stop offset="0.55" stop-color="#a333e6" stop-opacity="0.38"/>
+        <stop offset="1" stop-color="#4b1a9e" stop-opacity="0.48"/>
+      </radialGradient>
+      <radialGradient id="orbGrad" cx="36%" cy="30%" r="72%">
+        <stop offset="0" stop-color="#eafcff"/><stop offset="0.45" stop-color="#5cd6ff"/><stop offset="1" stop-color="#1f66ff"/>
+      </radialGradient>
+      <radialGradient id="spikeGrad" cx="35%" cy="25%" r="85%">
+        <stop offset="0" stop-color="#ff9bd4"/><stop offset="0.6" stop-color="#ff3fa4"/><stop offset="1" stop-color="#c2147a"/>
+      </radialGradient>
+      <radialGradient id="body-srune" cx="34%" cy="28%" r="80%">
+        <stop offset="0" stop-color="#c9a6ff"/><stop offset="0.55" stop-color="#9b5cff"/><stop offset="1" stop-color="#6226d8"/>
+      </radialGradient>
+      <radialGradient id="body-swirl" cx="34%" cy="28%" r="80%">
+        <stop offset="0" stop-color="#ffb0e0"/><stop offset="0.55" stop-color="#ff3fa4"/><stop offset="1" stop-color="#c2147a"/>
+      </radialGradient>
+      <linearGradient id="laserGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8ff6ff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#8ff6ff" stop-opacity="0.35"/>
+      </linearGradient>
+      <pattern id="hatch" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+        <line x1="0" y1="0" x2="0" y2="26" stroke="rgba(150, 250, 255, 0.30)" stroke-width="3"/>
+      </pattern>
+      <clipPath id="hexClip"><path d="${hexPath}"/></clipPath>
+      <filter id="borderGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="14" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="laserGlow" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="11" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="vGlow" x="-45%" y="-45%" width="190%" height="190%">
+        <feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#ff2f9a" flood-opacity="0.62"/>
+      </filter>
+      <filter id="orbGlow" x="-90%" y="-90%" width="280%" height="280%">
+        <feGaussianBlur stdDeviation="9" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- outer halo ring -->
+    <path d="${hexPath}" fill="none" stroke="url(#borderGrad)" stroke-width="34" opacity="0.30" filter="url(#borderGlow)"/>
+    <!-- arena body -->
+    <path d="${hexPath}" fill="#050b2c"/>
+    <g clip-path="url(#hexClip)">
+      <polygon points="${ptsStr(cleanPoly2)}" fill="url(#cleanFill)"/>
+      <polygon points="${ptsStr(cleanPoly2)}" fill="url(#hatch)" opacity="0.55"/>
+      <polygon points="${ptsStr(infPoly2)}" fill="url(#infFill)"/>
+      <!-- inner soft glows -->
+      <circle cx="228" cy="560" r="220" fill="rgba(80, 245, 215, 0.13)"/>
+      <circle cx="560" cy="220" r="210" fill="rgba(255, 70, 180, 0.14)"/>
+      <!-- scan highlight -->
+      <path d="${hexPath}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="26" stroke-dasharray="2 400" />
+    </g>
+    <!-- neon double-rail border -->
+    <path d="${hexPath}" fill="none" stroke="url(#borderGrad)" stroke-width="15" stroke-linejoin="round" filter="url(#borderGlow)"/>
+    <path d="${hexInner}" fill="none" stroke="rgba(225, 250, 255, 0.55)" stroke-width="3.2" stroke-linejoin="round"/>
+
+    <!-- claimed-clearly divider sheen along laser -->
+    <line x1="${L1[0].toFixed(1)}" y1="${L1[1].toFixed(1)}" x2="${L2[0].toFixed(1)}" y2="${L2[1].toFixed(1)}" stroke="rgba(110, 245, 255, 0.30)" stroke-width="42" stroke-linecap="round" filter="url(#laserGlow)"/>
+    <line x1="${L1[0].toFixed(1)}" y1="${L1[1].toFixed(1)}" x2="${L2[0].toFixed(1)}" y2="${L2[1].toFixed(1)}" stroke="rgba(255, 255, 255, 0.55)" stroke-width="12" stroke-linecap="round" filter="url(#laserGlow)"/>
+    <line x1="${L1[0].toFixed(1)}" y1="${L1[1].toFixed(1)}" x2="${L2[0].toFixed(1)}" y2="${L2[1].toFixed(1)}" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- viruses on infected side -->
+    ${spikyVirus({ cx: 462, cy: 252, r: 76, n: 12, rot: 0.15, look: [-0.3, 0.25], mood: 'angry', m: 'teeth' })}
+    ${spikyVirus({ cx: 286, cy: 232, r: 46, n: 10, rot: 0.4, look: [0.3, 0.25], mood: 'angry', m: 'open', hue: 'coral' })}
+    ${spikyVirus({ cx: 378, cy: 356, r: 33, n: 10, rot: 0.05, look: [-0.15, 0.3], mood: 'angry', m: 'open' })}
+    ${sRune({ cx: 566, cy: 196, size: 44, rot: 9, look: [-0.3, 0.2] })}
+    ${swirlVirus({ cx: 604, cy: 352, r: 40, look: [-0.3, 0.15] })}
+
+    <!-- purged ghost virus on clean side -->
+    ${spikyVirus({ cx: 252, cy: 512, r: 58, n: 12, rot: 0.3, ghost: true, glow: false, opacity: 0.9 })}
+
+    <!-- laser flare + slice sparks -->
+    ${starSpark(L1[0], L1[1], 30, '#ffffff')}
+    ${starSpark(L2[0], L2[1], 26, '#ffffff')}
+    ${starSpark(556, 456, 16, '#eaffff')}
+    ${starSpark(352, 386, 10, '#d6fbff')}
+    ${dotBurst(540, 452, 9, 44, '#f4feff')}
+    ${dotBurst(548, 440, 6, 30, '#ffd76a')}
+
+    <!-- antibody orb on the border at the beam origin -->
+    <g filter="url(#orbGlow)">
+      <circle cx="${orb.x}" cy="${orb.y}" r="40" fill="rgba(80, 190, 255, 0.28)"/>
+      <circle cx="${orb.x}" cy="${orb.y}" r="27" fill="url(#orbGrad)" stroke="#e9fbff" stroke-width="4.5"/>
+      <circle cx="${orb.x}" cy="${orb.y}" r="10" fill="#ffffff"/>
+    </g>
+
+    <!-- floating sparkles inside arena -->
+    ${starSpark(210, 400, 9, '#9ff6ff')}
+    ${starSpark(330, 590, 11, '#9ff6ff')}
+    ${starSpark(620, 268, 9, '#ffd0ef')}
+    ${starSpark(160, 640, 8, '#ffffff')}
+  </svg>`;
+  document.getElementById('arena').innerHTML = svg;
+
+  // ---- background decoration viruses ----
+  function decoVirus(hue, opacity) {
+    return `<svg viewBox="0 0 160 160"><g opacity="${opacity}">${spikyVirus({ cx: 80, cy: 80, r: 38, n: 11, rot: 0.2, look: [0.2, 0.15], mood: 'angry', m: 'open', hue, glow: false }).replace('<g opacity="1"', '<g opacity="1"')}</g></svg>`;
+  }
+  document.getElementById('deco-a').innerHTML = decoVirus('pink', 0.9);
+  document.getElementById('deco-b').innerHTML = decoVirus('violet', 0.9);
+  document.getElementById('deco-c').innerHTML = decoVirus('pink', 0.7);
+
+  // ---- title laser slash + sparks (positions relative to stage) ----
+  const slash = document.getElementById('slash');
+  const sr = slash.getBoundingClientRect(), pr = stage.getBoundingClientRect();
+  const k = stage.offsetWidth ? (pr.width / stage.offsetWidth) : 1;
+  const sx0 = (sr.left - pr.left) / k, sy0 = (sr.top - pr.top) / k, slashW = sr.width / k;
+  const sp1 = document.getElementById('sp1'), sp2 = document.getElementById('sp2');
+  const star = `<svg viewBox="0 0 34 34"><path d="M17 1 Q20 14 33 17 Q20 20 17 33 Q14 20 1 17 Q14 14 17 1 Z" fill="#ffffff"/></svg>`;
+  sp1.innerHTML = star; sp2.innerHTML = star;
+  const ang = -9 * Math.PI / 180;
+  sp1.style.left = (sx0 + 26) + 'px'; sp1.style.top = (sy0 + 13 + Math.tan(ang) * 26) + 'px';
+  sp2.style.left = (sx0 + slashW - 26) + 'px'; sp2.style.top = (sy0 + 13 - Math.tan(ang) * 26) + 'px';
+  document.getElementById('sp2').style.transform = 'scale(0.7)';
+})();
+</script>
+</body>
+</html>

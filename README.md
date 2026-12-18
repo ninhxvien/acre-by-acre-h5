@@ -16,20 +16,21 @@ Tagline: *Draw the line. Cut them off. Claim the clean zone.*
   - 0-click landing into gameplay on CrazyGames (`?home=1` to inspect Home locally); no external links.
 - **Desktop / CrazyGames 16:9:** wide 3-column layout (info + how-to | game column | Run Status + Daily/Endless/Settings/Home shortcuts), HUD Home button on every layout, one-time mouse/keyboard hint, `min(420px, 60dvh)` card for short landscape iframes.
 - **Mobile:** hold-anywhere touch, safe areas, short-screen compact layout, auto-pause/resume on visibility, rotate hint only on touch phones in landscape (`body.touch-device`), DPR cap 2, idle overlay skip, small favicon + apple-touch icon.
+- **Self-contained assets:** fonts (Fredoka, Nunito, Titan One) are self-hosted (`assets/fonts/*.woff2`); the only external request is the CrazyGames SDK script.
 
 ## Local Run & QA
 ```bash
 node --test tests/*.test.mjs
 python tools/serve.py 8196
 # web mode (Home):
-#   http://127.0.0.1:8196/?v=18
+#   http://127.0.0.1:8196/?v=19
 # CrazyGames simulator (auto-lands in gameplay, mock SDK):
-#   http://127.0.0.1:8196/?cg=1&v=18
+#   http://127.0.0.1:8196/?cg=1&v=19
 #   QA params: &home=1  &muteAudio=true  &mobile=0
 ```
-Wide layout QA: open the page inside an iframe of a standard CrazyGames size (e.g. 1280×720, 1366×768, 1920×1080, 1077×606) with `?cg=1&mobile=0&v=18`; short landscape sizes (907×510) use the widened centered card.
+Wide layout QA: open the page inside an iframe of a standard CrazyGames size (e.g. 1280×720, 1366×768, 1920×1080, 1077×606) with `?cg=1&mobile=0&v=19`; short landscape sizes (907×510) use the widened centered card.
 In the mock simulator: `window.CrazyGames.SDK.__calls` lists SDK lifecycle calls (`init`, `loadingStart`, `loadingStop`, `gameplayStart`, `gameplayStop`, `happytime`) and `window.CrazyGames.SDK.game.__setMute(true)` toggles CG mute. Cloud save is stored under `localStorage['cg:quarantinecut-player-v1']` (mock Data module). `window.__acreDebug.platformInfo()` reports `{ cg, mock, mobile, muted, gameplayOn }`; `__acreDebug.getPlayer()` / `flushSave()` inspect and flush saves.
-Version bump helper: `node tools/bump-version.mjs 18 19`.
+Version bump helper: `node tools/bump-version.mjs 19 20`.
 
 ## Releasing (cache busting)
 GitHub Pages / any CDN caches files ~10 min, so every deploy must bump the version in ALL places:
@@ -38,6 +39,12 @@ GitHub Pages / any CDN caches files ~10 min, so every deploy must bump the versi
 3. Every module import + levels JSON fetch (`?v=NN` in `*.mjs`, `core/*.mjs`) so fresh HTML never mixes with cached old modules.
 
 ## CrazyGames submission
-See `QUARANTINE_CUT_CRAZYGAMES_SPEC.md` for the full plan (P0 rebrand + SDK + ad-free build, P1 16:9 desktop layout and P2 cloud save done; P3 cover/screenshots/preview videos/metadata/zip in `submission/`). No ads are integrated anywhere; the game can go through Basic Launch (ads disabled by CrazyGames) and Full Launch (ads simply remain absent — the SDK integration for lifecycle/mute/data still satisfies Full requirements).
+See `QUARANTINE_CUT_CRAZYGAMES_SPEC.md` for the full plan and `submission/SUBMISSION.md` for the ready-to-upload package:
+- `submission/covers/` — cover-landscape-1920x1080.png, cover-portrait-800x1200.png, cover-square-800x800.png
+- `submission/videos/` — preview-landscape-1920x1080.mp4 (17.4 s), preview-portrait-1080x1620.mp4 (16.4 s), silent, cover as opening frame
+- `submission/screenshots/` — 5 landscape 1920×1080 + 3 portrait 1080×1620
+- `dist/quarantine-cut-crazygames-v19.zip` — 41 runtime files, 0.73 MB uncompressed / 0.54 MB zipped
+
+No ads are integrated anywhere; the game can go through Basic Launch (ads disabled by CrazyGames) and Full Launch (ads simply remain absent — the SDK integration for lifecycle/mute/data still satisfies Full requirements). Regenerate assets with `tools/render-covers.mjs`, `tools/capture-shots.mjs`, `tools/make-trailer.mjs both`, `tools/build-package.py`.
 
 Main branch (`main`) still hosts the original Acre by Acre H5 on GitHub Pages — untouched by changes on this branch.

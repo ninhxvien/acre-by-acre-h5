@@ -8,7 +8,7 @@ import {
   segmentsIntersect,
   closestPointOnBoundary,
   interiorPoint,
-} from './polygon.mjs?v=18';
+} from './polygon.mjs?v=19';
 
 export function createEnemy(spec, idx, poly) {
   const kind = spec.kind || 'basic';
