@@ -4,7 +4,9 @@
  * - Cut splits active polygon (keep enemy side if only one side has enemies, else smaller piece)
  * - Enemies trapped inside the claimed side are removed (renderer plays ghost outline VFX)
  * - Consecutive cuts build combo (x2, x3, ...), hit resets combo and costs 1 of 3 droplets
- * - Win when >=98.5% captured (HUD displays 100%), final remaining region merged into captured
+ * - Win when >=90% captured OR remaining area <= 0.022 (original APK v1.0 rules, verified against
+ *   100 APK replay records whose final claim lands at 0.9002..0.9885 right on the 90% cut);
+ *   the remaining region is merged into captured and the HUD shows 100%
  * - Revive (CONTINUE) restores all 3 droplets and resumes without resetting territory
  */
 import {
@@ -19,8 +21,8 @@ import {
 } from './polygon.mjs';
 import { createEnemy, stepEnemiesAndProjectiles, findBeamCollision } from './enemies.mjs';
 
-export const GOAL_PERCENT = 0.985;
-export const REMAIN_AREA_THRESHOLD = 0.004;
+export const GOAL_PERCENT = 0.90;
+export const REMAIN_AREA_THRESHOLD = 0.022;
 // Video-measured relative speeds (beam crosses a 0.70-unit arena in ~1.5s; orb patrols ~0.75 edge/s)
 export const BEAM_EXTEND_SPEED = 0.48;
 export const BEAM_RECALL_SPEED = 0.82;

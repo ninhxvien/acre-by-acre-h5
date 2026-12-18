@@ -251,11 +251,35 @@ test('Dual win conditions: remaining-area threshold can win below goalPercent; e
   assert.ok(gRes.splitEv, 'expected split');
   assert.equal(goalSim.getSnapshot().phase, 'win');
   assert.equal(goalSim.getSnapshot().winReason, 'goal_percent');
-  // Both satisfied -> goal_percent takes precedence; default thresholds stay video-faithful (93% not enough)
-  assert.ok(Math.abs(GOAL_PERCENT - 0.985) < 1e-9 && REMAIN_AREA_THRESHOLD <= 0.004);
+  // Both satisfied -> goal_percent takes precedence; default rules = original APK v1.0 (90% or area <= 0.022)
+  assert.ok(Math.abs(GOAL_PERCENT - 0.90) < 1e-9 && Math.abs(REMAIN_AREA_THRESHOLD - 0.022) < 1e-9);
   const bothSim = mk({ goalPercent: 0.10, remainAreaThreshold: 0.99 });
   splitOnce(bothSim);
   assert.equal(bothSim.getSnapshot().winReason, 'goal_percent');
+});
+
+test('Default win rule (original 90%): 88% keeps playing, 90% wins, remaining region merges to 100%', () => {
+  // Square 0.092..0.908 (edge 0.816). Enemy parked in the left strip -> its side is kept, right side claimed.
+  // startS 0.0816 -> cut x = 0.1736 -> claimed (0.908-0.1736)/0.816 = 90.0% -> win via goal_percent
+  const mk = startS => createAcreSim({
+    levelNumber: 1, shapes: SQUARE,
+    levelSpec: { shape: 's001', scale: 0.85, startS, enemies: [{ x: 0.12, y: 0.5, angle: 0, speedRatio: 0 }] },
+  });
+  const winSim = mk(0.0816);
+  const wRes = splitOnce(winSim);
+  assert.ok(wRes.splitEv, 'expected split');
+  assert.ok(wRes.splitEv.capturedRatio >= 0.90, `captured ${wRes.splitEv.capturedRatio}`);
+  const wSnap = winSim.getSnapshot();
+  assert.equal(wSnap.phase, 'win');
+  assert.equal(wSnap.winReason, 'goal_percent');
+  assert.equal(wSnap.capturedPercent, 100);
+  assert.equal(wSnap.remainingArea > 0 || wSnap.capturedPolys.length >= 2, true);
+  // startS 0.098 -> cut x = 0.19 -> claimed 88.0% (remaining area 0.0816 > 0.022) -> keep playing
+  const playSim = mk(0.098);
+  const pRes = splitOnce(playSim);
+  assert.ok(pRes.splitEv, 'expected split');
+  assert.ok(pRes.splitEv.capturedRatio < 0.90 && pRes.splitEv.capturedRatio > 0.87);
+  assert.equal(playSim.getSnapshot().phase, 'patrol');
 });
 
 test('Beam still hits drifters while retracting (release delay / recall)', () => {
