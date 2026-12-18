@@ -1,5 +1,5 @@
 /**
- * Inline vector SVG icon helpers for Acre by Acre (video-matched mobile UI).
+ * Inline vector SVG icon helpers for Quarantine Cut (video-matched mobile UI).
  */
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

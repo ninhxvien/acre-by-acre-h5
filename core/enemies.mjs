@@ -1,5 +1,5 @@
 /**
- * Enemy factory and 120 Hz AI movement/collision logic for all 18 Acre by Acre APK enemy kinds.
+ * Enemy factory and 120 Hz AI movement/collision logic for all 18 Quarantine Cut APK enemy kinds.
  */
 import {
   pointInPolygon,
@@ -8,7 +8,7 @@ import {
   segmentsIntersect,
   closestPointOnBoundary,
   interiorPoint,
-} from './polygon.mjs?v=14';
+} from './polygon.mjs?v=15';
 
 export function createEnemy(spec, idx, poly) {
   const kind = spec.kind || 'basic';

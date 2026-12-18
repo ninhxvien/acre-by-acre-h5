@@ -1,11 +1,11 @@
 /**
- * Acre by Acre: Area Puzzle — Central Game Configuration (Dark Neon)
+ * Quarantine Cut: Neon Virus Arcade — Central Game Configuration (Dark Neon)
  */
 export const GAME_CONFIG = Object.freeze({
-  title: 'Acre by Acre — Neon Area Puzzle',
-  logoLine1: 'ACRE',
-  logoLine2: 'BY ACRE',
-  storageKey: 'acre-by-acre-h5-player-v1',
+  title: 'Quarantine Cut — Neon Virus Arcade',
+  logoLine1: 'QUARANTINE',
+  logoLine2: 'CUT',
+  storageKey: 'quarantinecut-player-v1',
   totalLevels: 100,
   maxJumpLevel: 1000,
   startingCoins: 150,

@@ -1,5 +1,5 @@
 /**
- * Sample-based MP3 Audio Engine for Acre by Acre (zero WebAudio oscillator synthesis).
+ * Sample-based MP3 Audio Engine for Quarantine Cut (zero WebAudio oscillator synthesis).
  * Plays studio-processed MP3 assets via decoded AudioBuffers + seamless HTMLAudio BGM loop.
  */
 const SFX_FILES = {
@@ -22,6 +22,7 @@ export function createAudio({ sound = true, music = true, vibration = true } = {
   let sfxGain = null;
   let bgmEl = null;
   let paused = false;
+  let muted = false;
   let unlocked = false;
   let activeVoices = 0;
 
@@ -37,7 +38,7 @@ export function createAudio({ sound = true, music = true, vibration = true } = {
         try {
           ctx = new Ctor();
           sfxGain = ctx.createGain();
-          sfxGain.gain.value = flags.sound ? 0.85 : 0;
+          sfxGain.gain.value = flags.sound && !muted ? 0.85 : 0;
           sfxGain.connect(ctx.destination);
         } catch { ctx = null; }
       }
@@ -77,7 +78,7 @@ export function createAudio({ sound = true, music = true, vibration = true } = {
   function syncBgm() {
     const el = ensureBgm();
     if (!el) return;
-    if (flags.music && !paused && unlocked && !document.hidden) {
+    if (flags.music && !muted && !paused && unlocked && !document.hidden) {
       el.volume = 0.28;
       if (el.paused) el.play().catch(() => {});
     } else if (!el.paused) {
@@ -89,7 +90,7 @@ export function createAudio({ sound = true, music = true, vibration = true } = {
     unlocked = true;
     const audioCtx = ensureContext();
     if (audioCtx?.state === 'suspended') audioCtx.resume().catch(() => {});
-    if (sfxGain && audioCtx) sfxGain.gain.setValueAtTime(flags.sound ? 0.85 : 0, audioCtx.currentTime);
+    if (sfxGain && audioCtx) sfxGain.gain.setValueAtTime(flags.sound && !muted ? 0.85 : 0, audioCtx.currentTime);
     preloadAll();
     syncBgm();
   }
@@ -104,9 +105,9 @@ export function createAudio({ sound = true, music = true, vibration = true } = {
 
   function playBuffer(url, { rate = 1.0, vol = 0.9 } = {}) {
     const audioCtx = ensureContext();
-    if (!audioCtx || !sfxGain || activeVoices >= 12) return;
+    if (!audioCtx || !sfxGain || muted || activeVoices >= 12) return;
     const playNow = buf => {
-      if (!buf || !flags.sound || activeVoices >= 12) return;
+      if (!buf || !flags.sound || muted || activeVoices >= 12) return;
       try {
         const src = audioCtx.createBufferSource();
         const gain = audioCtx.createGain();
@@ -127,7 +128,7 @@ export function createAudio({ sound = true, music = true, vibration = true } = {
   }
 
   function playSfx(name, opts = {}) {
-    if (!flags.sound) return;
+    if (!flags.sound || muted) return;
     unlock();
     const url = SFX_FILES[name] || SFX_FILES.uiClick;
     let rate = 1.0;
@@ -154,9 +155,16 @@ export function createAudio({ sound = true, music = true, vibration = true } = {
       if (typeof next.sound === 'boolean') flags.sound = next.sound;
       if (typeof next.music === 'boolean') flags.music = next.music;
       if (typeof next.vibration === 'boolean') flags.vibration = next.vibration;
-      if (sfxGain && ctx) sfxGain.gain.setTargetAtTime(flags.sound ? 0.85 : 0, ctx.currentTime, 0.02);
+      if (sfxGain && ctx) sfxGain.gain.setTargetAtTime(flags.sound && !muted ? 0.85 : 0, ctx.currentTime, 0.02);
       syncBgm();
     },
+    // Portal-level mute (e.g. CrazyGames mute setting): silences SFX + BGM without touching user flags
+    setMuted(flag) {
+      muted = Boolean(flag);
+      if (sfxGain && ctx) sfxGain.gain.setTargetAtTime(flags.sound && !muted ? 0.85 : 0, ctx.currentTime, 0.02);
+      syncBgm();
+    },
+    isMuted: () => muted,
     setPaused(flag) { paused = Boolean(flag); syncBgm(); },
     playSfx,
     vibrate,

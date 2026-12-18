@@ -1,5 +1,5 @@
 /**
- * Pure 2D polygon geometry for Acre by Acre:
+ * Pure 2D polygon geometry for Quarantine Cut:
  * - Normalize APK shapes with scale & rotation
  * - Boundary sampling with [0.02, 0.98] edge-parameter clamp
  * - Inward normal raycast to opposite boundary edge

@@ -1,4 +1,4 @@
-/* Acre by Acre — UI rebuilt from reference video (Home, Play HUD, Combo meter, Daily splash) */
+/* Quarantine Cut — Neon Virus Arcade UI (Dark Neon, mobile-first, CrazyGames build) */
 :root {
   --font-ui: "Fredoka", "Nunito", system-ui, -apple-system, sans-serif;
   --font-display: "Titan One", "Fredoka", "Nunito", sans-serif;
@@ -95,20 +95,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 @keyframes logo-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 .home-logo-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.logo-ads-badge {
-  position: absolute; right: -2%; bottom: -4%;
-  width: 48px; height: 48px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #5a2a7a, #1c0b34 75%);
-  border: 3px solid #ff4f9d;
-  box-shadow: 0 0 12px rgba(255, 60, 160, 0.7), inset 0 0 8px rgba(255, 60, 160, 0.4);
-  color: #fff; font-family: var(--font-ui); font-weight: 700; font-size: 14px; letter-spacing: 0.05em;
-  display: grid; place-items: center; overflow: hidden;
-}
-.logo-ads-badge::after {
-  content: ""; position: absolute; left: -10%; top: 50%; width: 120%; height: 3px;
-  background: linear-gradient(90deg, transparent, #ff4f6d 15%, #ff4f6d 85%, transparent);
-  transform: rotate(-38deg);
-}
+.home-logo-wrap { cursor: default; }
 
 .home-actions {
   width: 100%; display: flex; flex-direction: column; align-items: center;
@@ -173,6 +160,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .hud-top-row {
   width: 100%; display: grid; grid-template-columns: 52px 1fr 52px; align-items: center;
 }
+.hud-left-spacer { width: 52px; height: 46px; }
 .hud-title {
   margin: 0; text-align: center; font-family: var(--font-ui); font-weight: 700;
   font-size: 22px; letter-spacing: 0.01em; color: #ffffff; white-space: nowrap;
@@ -181,22 +169,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 .hud-gear-btn { width: 48px; height: 48px; justify-self: end; }
 .hud-gear-btn img { width: 46px; height: 46px; }
-.hud-skip-btn {
-  position: relative; width: 46px; height: 46px; padding: 0; border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #6aa8ff, #2956ef 62%, #182fbe 100%);
-  border: 2.5px solid #8fd8ff;
-  box-shadow: 0 0 12px rgba(70, 150, 255, 0.75), inset 0 2px 0 rgba(255, 255, 255, 0.5);
-  display: grid; place-items: center;
-  transition: transform 110ms ease;
-}
-.hud-skip-btn:active { transform: scale(0.93); }
-.hud-skip-btn[hidden] { display: grid !important; visibility: hidden; pointer-events: none; }
-.ad-badge {
-  position: absolute; right: -7px; bottom: -5px; padding: 1px 4px;
-  background: #e8284a; border: 1px solid #ff9ab0; border-radius: 4px;
-  color: #fff; font-family: var(--font-ui); font-weight: 700; font-size: 9px; line-height: 1.15;
-  box-shadow: 0 0 6px rgba(255, 50, 80, 0.7);
-}
 
 .hud-hearts { display: flex; align-items: center; justify-content: center; gap: 17px; height: 32px; margin-top: 1px; }
 .hud-hearts .droplet {
@@ -337,8 +309,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
   .play-hud { gap: 4px; }
   .hud-top-row { grid-template-columns: 48px 1fr 48px; }
+  .hud-left-spacer { width: 48px; height: 42px; }
   .hud-title { font-size: 20px; }
-  .hud-skip-btn { width: 42px; height: 42px; }
   .hud-gear-btn { width: 42px; height: 42px; }
   .hud-gear-btn img { width: 40px; height: 40px; }
   .hud-hearts { height: 28px; gap: 15px; }
@@ -351,18 +323,39 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   .daily-splash-center { gap: 6px; }
 }
 
-/* ============ MOBILE: LANDSCAPE ROTATE HINT ============ */
+/* ============ BOOT LOADER (shown while CrazyGames SDK + level data load) ============ */
+#boot-load {
+  position: absolute; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 40%, #0a1448 0%, #050c2c 55%, #020718 100%);
+  transition: opacity 220ms ease;
+}
+#boot-load.boot-done { opacity: 0; pointer-events: none; }
+.boot-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; text-align: center; }
+.boot-kicker { font-family: var(--font-ui); font-weight: 700; font-size: 11px; letter-spacing: 0.24em; color: #8fb6ff; }
+.boot-title { font-family: var(--font-display); font-size: clamp(28px, 9.4cqw, 44px); line-height: 1.02; letter-spacing: 0.01em; }
+.boot-q { color: #63e9ff; text-shadow: 0 0 18px rgba(99, 233, 255, 0.55), 0 3px 0 #2a1a86; }
+.boot-c { color: #ffd23c; text-shadow: 0 0 18px rgba(255, 170, 40, 0.55), 0 3px 0 #7a2a00; }
+.boot-ring {
+  width: 34px; height: 34px; border-radius: 50%; margin-top: 6px;
+  border: 4px solid rgba(120, 140, 255, 0.25); border-top-color: #5ef2ff;
+  animation: boot-spin 0.85s linear infinite;
+}
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+.boot-tip { font-family: var(--font-ui); font-weight: 600; font-size: 12px; color: #9fb0e8; margin-top: 4px; }
+
+/* ============ MOBILE: LANDSCAPE ROTATE HINT (touch devices only; desktop 16:9 never shows it) ============ */
 #rotate-hint { display: none; }
 @media (orientation: landscape) and (max-height: 560px) {
-  #rotate-hint {
+  body.touch-device #rotate-hint {
     position: fixed; inset: 0; z-index: 300;
     display: flex; align-items: center; justify-content: center;
     background: radial-gradient(ellipse at 50% 40%, #0a1448 0%, #050c2c 55%, #020718 100%);
     color: #fff; font-family: var(--font-ui); text-align: center;
   }
-  .rotate-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; }
-  .rotate-icon { width: 54px; height: 54px; color: var(--cyan); filter: drop-shadow(0 0 10px rgba(77, 232, 255, 0.65)); animation: rotate-nudge 1.8s ease-in-out infinite; }
-  .rotate-card span { font-weight: 700; font-size: 17px; letter-spacing: 0.01em; }
-  .rotate-card small { font-weight: 600; font-size: 12px; color: #9fb0e8; }
+  body.touch-device .rotate-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; }
+  body.touch-device .rotate-icon { width: 54px; height: 54px; color: var(--cyan); filter: drop-shadow(0 0 10px rgba(77, 232, 255, 0.65)); animation: rotate-nudge 1.8s ease-in-out infinite; }
+  body.touch-device .rotate-card span { font-weight: 700; font-size: 17px; letter-spacing: 0.01em; }
+  body.touch-device .rotate-card small { font-weight: 600; font-size: 12px; color: #9fb0e8; }
 }
 @keyframes rotate-nudge { 0%, 20% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }

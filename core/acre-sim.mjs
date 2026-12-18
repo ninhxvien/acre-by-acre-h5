@@ -1,5 +1,5 @@
 /**
- * Pure headless simulation for Acre by Acre — tuned to the reference video.
+ * Pure headless simulation for Quarantine Cut — tuned to the reference video.
  * - Perimeter patrol + hold to fire inward-normal beam + release to retract
  * - Cut splits active polygon (keep enemy side if only one side has enemies, else smaller piece)
  * - Enemies trapped inside the claimed side are removed (renderer plays ghost outline VFX)
@@ -18,8 +18,8 @@ import {
   raycastInward,
   splitPolygon,
   closestPointOnBoundary,
-} from './polygon.mjs?v=14';
-import { createEnemy, stepEnemiesAndProjectiles, findBeamCollision } from './enemies.mjs?v=14';
+} from './polygon.mjs?v=15';
+import { createEnemy, stepEnemiesAndProjectiles, findBeamCollision } from './enemies.mjs?v=15';
 
 export const GOAL_PERCENT = 0.90;
 export const REMAIN_AREA_THRESHOLD = 0.022;

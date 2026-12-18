@@ -1,12 +1,12 @@
 /**
- * Acre by Acre — 60/120 FPS Board Adapter matched to the reference video.
+ * Quarantine Cut — 60/120 FPS Board Adapter (neon area puzzle, CrazyGames build).
  * Handles: 120 Hz fixed-timestep simulation, Daily 3-field sequence + diagonal field transition,
- * animated progress %, combo praise texts, trapped ghost outlines, hit overlay VFX, win celebration.
+ * animated progress %, combo praise texts, quarantined virus ghost outlines, hit overlay VFX, win celebration.
  */
-import { createAcreSim } from './core/acre-sim.mjs?v=14';
-import { getPaletteForLevel, PALETTES } from './core/palettes.mjs?v=14';
-import { polygonCentroid } from './core/polygon.mjs?v=14';
-import { renderAcreFrame } from './core/neon-render.mjs?v=14';
+import { createAcreSim } from './core/acre-sim.mjs?v=15';
+import { getPaletteForLevel, PALETTES } from './core/palettes.mjs?v=15';
+import { polygonCentroid } from './core/polygon.mjs?v=15';
+import { renderAcreFrame } from './core/neon-render.mjs?v=15';
 
 const FIXED_DT = 1 / 120;
 
@@ -174,7 +174,7 @@ export function createBoardAdapter({
     }
     mode = 'won';
     winFx = {
-      text: entry.modeType === 'daily' ? 'DAILY CLEAR!' : 'LEVEL CLEAR!',
+      text: entry.modeType === 'daily' ? 'DAILY CLEAR!' : 'ZONE CLEAR!',
       age: 0, dur: entry.modeType === 'daily' ? 2.0 : 1.7, confetti: [],
     };
     winDoneTimer = winFx.dur + 0.25;

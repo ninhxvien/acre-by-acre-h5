@@ -5,23 +5,24 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#020a2c">
   <meta name="color-scheme" content="dark">
+  <meta name="description" content="Quarantine Cut — hold to draw a laser line, slice the neon arena, isolate the virus swarm and claim clean zones. A fast one-finger area puzzle.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Acre by Acre">
+  <meta name="apple-mobile-web-app-title" content="Quarantine Cut">
   <meta name="format-detection" content="telephone=no">
-  <title>Acre by Acre — Neon Area Puzzle</title>
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <title>Quarantine Cut — Neon Virus Arcade</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=15">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=15">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&family=Titan+One&display=swap">
-  <link rel="stylesheet" href="style.css?v=14">
-  <link rel="stylesheet" href="popups.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="popups.css?v=15">
   <script>
     // Stale-build guard: if a newer deploy exists, reload this tab once onto the fresh build
     (function () {
-      var V = '14', KEY = 'acre_ver_reloaded';
+      var V = '15', KEY = 'qc_ver_reloaded';
       function check() {
         if (document.hidden) return;
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -42,30 +43,34 @@
       check();
     })();
   </script>
-  <script type="module" src="app.mjs?v=14"></script>
+  <script type="module" src="app.mjs?v=15"></script>
 </head>
 <body>
   <div class="panorama-bg" aria-hidden="true"></div>
   <div id="app-frame">
+    <!-- Boot loader shown while the CrazyGames SDK initializes and the level set loads -->
+    <div id="boot-load" role="status" aria-live="polite">
+      <div class="boot-card">
+        <div class="boot-kicker">NEON VIRUS ARCADE</div>
+        <div class="boot-title"><span class="boot-q">QUARANTINE</span> <span class="boot-c">CUT</span></div>
+        <div class="boot-ring" aria-hidden="true"></div>
+        <div class="boot-tip">Draw the line. Cut them off. Claim the clean zone.</div>
+      </div>
+    </div>
+
     <section id="screen-home" class="screen" aria-label="Home"></section>
 
     <section id="screen-play" class="screen" hidden aria-label="Gameplay">
       <header class="play-hud">
         <div class="hud-top-row">
-          <button id="hud-skip" class="hud-skip-btn" type="button" aria-label="Skip level">
-            <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true">
-              <path d="M4 5.5v13l8-6.5-8-6.5ZM12 5.5v13l8-6.5-8-6.5Z" fill="#ffffff"/>
-              <rect x="20.2" y="5.5" width="2.4" height="13" rx="1.1" fill="#ffffff"/>
-            </svg>
-            <span class="ad-badge">AD</span>
-          </button>
+          <div class="hud-left-spacer" aria-hidden="true"></div>
           <h1 id="hud-title" class="hud-title">Level 1</h1>
           <button id="hud-gear" class="gear-btn hud-gear-btn" type="button" aria-label="Settings">
             <img src="assets/icon_settings.png" alt="Settings">
           </button>
         </div>
 
-        <div class="hud-hearts" id="hud-hearts" aria-label="Droplets">
+        <div class="hud-hearts" id="hud-hearts" aria-label="Antibodies">
           <img class="droplet" src="assets/icon_droplet.png" alt="" width="24" height="30">
           <img class="droplet" src="assets/icon_droplet.png" alt="" width="24" height="30">
           <img class="droplet" src="assets/icon_droplet.png" alt="" width="24" height="30">
@@ -100,7 +105,7 @@
       <div class="hazard-bar top"></div>
       <div class="daily-splash-center">
         <div id="daily-splash-date" class="ds-date">12-18</div>
-        <div class="ds-sub">DAILY CHALLENGE!!</div>
+        <div class="ds-sub">DAILY OUTBREAK!!</div>
       </div>
       <div class="hazard-bar bottom"></div>
     </div>
@@ -119,7 +124,7 @@
     <div class="rotate-card">
       <svg class="rotate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.6 18.6h2.8"/></svg>
       <span>Rotate your phone to portrait</span>
-      <small>Acre by Acre is played in portrait mode</small>
+      <small>Quarantine Cut is best in portrait mode</small>
     </div>
   </div>
 </body>

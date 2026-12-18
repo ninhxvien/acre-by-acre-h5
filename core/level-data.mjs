@@ -1,5 +1,5 @@
 /**
- * Level dataset loader & Daily Challenge field definitions for Acre by Acre.
+ * Level dataset loader & Daily Challenge field definitions for Quarantine Cut.
  * Video-faithful Daily Challenge = 3 consecutive fields:
  *   1) Stair Field (blue-violet palette, swirl + pin drifters)
  *   2) Bite Cookie (orange-pink-purple palette, S-rune + pin drifters)
@@ -10,8 +10,8 @@ let cachedDataset = null;
 export async function loadAcreDataset() {
   if (cachedDataset) return cachedDataset;
   if (typeof window !== 'undefined' && typeof fetch === 'function') {
-    const res = await fetch('./core/levels-100.json?v=14');
-    if (!res.ok) throw new Error(`Failed to load Acre levels (${res.status})`);
+    const res = await fetch('./core/levels-100.json?v=15');
+    if (!res.ok) throw new Error(`Failed to load Quarantine Cut levels (${res.status})`);
     cachedDataset = await res.json();
     return cachedDataset;
   }

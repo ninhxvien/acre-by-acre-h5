@@ -1,8 +1,8 @@
 /**
- * Popup manager for Acre by Acre — rebuilt to match the reference video:
- * Daily calendar, Settings, NO ADS, SO CLOSE! (lose), How to Play, Support, Restore.
+ * Popup manager for Quarantine Cut:
+ * Daily calendar, Settings, SO CLOSE! (lose), How to Play, Support, Restore.
  */
-import { svgMarkup } from './ui-icons.mjs?v=14';
+import { svgMarkup } from './ui-icons.mjs?v=15';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -116,7 +116,7 @@ export function createPopupManager({ audio } = {}) {
     return row;
   }
 
-  function openSettings({ settings, onToggle, onHome, onHowTo, onSupport, onRestore, onNoAds, onClose }) {
+  function openSettings({ settings, onToggle, onHome, onHowTo, onSupport, onRestore, onClose }) {
     const box = el('div', 'v-settings');
     box.append(el('h2', 'v-title', 'SETTINGS'));
     const rows = el('div', 'set-rows');
@@ -126,7 +126,6 @@ export function createPopupManager({ audio } = {}) {
         btn.setAttribute('aria-pressed', String(Boolean(on)));
       }));
     }
-    rows.append(buildToggleRow('NO ADS', settings.noAds, () => { onNoAds(); }));
     box.append(rows);
 
     const pair = el('div', 'set-pair');
@@ -147,30 +146,8 @@ export function createPopupManager({ audio } = {}) {
     restoreBtn.type = 'button'; restoreBtn.addEventListener('click', () => { sfx('uiClick'); onRestore(); });
     box.append(restoreBtn);
 
-    box.append(el('div', 'v-version', 'ACRE BY ACRE v1.6'));
+    box.append(el('div', 'v-version', 'QUARANTINE CUT v1.0'));
     openPanel({ kind: 'settings', node: box, onDismiss: onClose });
-  }
-
-  function openNoAds({ purchased = false, onBuy, onClose }) {
-    const box = el('div', 'v-noads');
-    box.append(el('h2', 'v-title', 'NO ADS'));
-    box.append(el('div', 'ads-orb', 'ADS'));
-    box.append(el('p', 'noads-line', 'No ads, forever'));
-    box.append(el('p', 'noads-desc', 'One-time purchase. Removes interstitial and banner ads. Rewarded videos still work.'));
-    let bought = Boolean(purchased);
-    const buyBtn = el('button', 'v-btn gold', bought ? 'Purchased ✓' : '14.99 $');
-    buyBtn.type = 'button';
-    buyBtn.disabled = bought;
-    buyBtn.addEventListener('click', () => {
-      if (bought) return;
-      sfx('coin');
-      bought = true;
-      buyBtn.textContent = 'Purchased ✓';
-      buyBtn.disabled = true;
-      onBuy?.();
-    });
-    box.append(buyBtn);
-    openPanel({ kind: 'noads', node: box, onDismiss: onClose });
   }
 
   function openLose({ filledPct, leftPct, onContinue, onNoThanks }) {
@@ -218,16 +195,15 @@ export function createPopupManager({ audio } = {}) {
   return {
     openDaily,
     openSettings,
-    openNoAds,
     openLose,
     openHowTo: ({ onClose }) => openInfo({
       title: 'HOW TO PLAY',
       kind: 'howto',
       lines: [
-        'Hold anywhere to fire your beam inward and stop the orb.',
-        'Release early to retract the beam.',
-        'When the beam reaches the opposite border, the empty side (or smaller piece) becomes yours.',
-        'Drifters touching your beam cost 1 droplet. Fill 100% to clear the field!',
+        'Hold anywhere to fire your laser line inward — the antibody orb stops while it cuts.',
+        'Release early to retract the line.',
+        'When the line reaches the opposite border, the clean side joins your territory.',
+        'Viruses touching your line cost 1 antibody. Isolate them in a claimed zone to purge them, and sterilize 90% of the arena to clear the level!',
       ],
       button: 'GOT IT',
       onClose,
@@ -235,7 +211,7 @@ export function createPopupManager({ audio } = {}) {
     openSupport: ({ onClose }) => openInfo({
       title: 'SUPPORT',
       kind: 'support',
-      lines: ['Need help with Acre by Acre?', 'Email: support@acrebyacre.game', 'We usually reply within 24 hours.'],
+      lines: ['Need help with Quarantine Cut?', 'Email: support@quarantinecut.game', 'We usually reply within 24 hours.'],
       button: 'CLOSE',
       onClose,
     }),

@@ -1,5 +1,5 @@
 /**
- * Drifter enemy sprites + trapped-enemy ghost outlines for Acre by Acre (Canvas 2D).
+ * Drifter enemy sprites + trapped-enemy ghost outlines for Quarantine Cut (Canvas 2D).
  */
 const TAU = Math.PI * 2;
 

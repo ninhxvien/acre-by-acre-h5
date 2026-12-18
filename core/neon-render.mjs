@@ -1,5 +1,5 @@
 /**
- * Canvas 2D renderer for Acre by Acre — matches the reference video:
+ * Canvas 2D renderer for Quarantine Cut — matches the reference video:
  * - Active polygon: thick double parallel neon rails (outer + inset inner line) with soft glow
  * - Claimed pieces: palette-tinted translucent fill + thin neon outline; bright double border at 100%
  * - Player orb with glow ring + trail, inward-normal beam with rounded luminous tip
@@ -8,8 +8,8 @@
  * - Daily field-to-field diagonal transition with glowing link path & white ring node
  * - Rainbow "DAILY CLEAR!" / "LEVEL CLEAR!" celebration text
  */
-import { insetPoly } from './polygon.mjs?v=14';
-import { drawDrifter, drawGhost } from './neon-sprites.mjs?v=14';
+import { insetPoly } from './polygon.mjs?v=15';
+import { drawDrifter, drawGhost } from './neon-sprites.mjs?v=15';
 
 const TAU = Math.PI * 2;
 const CLEAR_COLORS = ['#ff4d6d', '#ff9a3d', '#ffe14d', '#a7f24d', '#5cd6ff', '#a25bff', '#ff47a3', '#ff8a3d', '#ffe14d', '#5ee86a', '#5cd6ff', '#ff5fa8'];
