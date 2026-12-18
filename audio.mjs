@@ -96,7 +96,10 @@ export function createAudio({ sound = true, music = true, vibration = true } = {
 
   function vibrate(pattern = 12) {
     if (!flags.vibration) return;
-    try { navigator?.vibrate?.(pattern); } catch {}
+    try {
+      if (typeof navigator !== 'undefined' && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+      navigator?.vibrate?.(pattern);
+    } catch {}
   }
 
   function playBuffer(url, { rate = 1.0, vol = 0.9 } = {}) {

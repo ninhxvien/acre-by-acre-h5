@@ -1,10 +1,11 @@
 /**
- * Pure headless simulation for Acre by Acre (120 Hz deterministic physics).
- * Implements Android 1.0 verified rules:
- * - Perimeter patrol + 1-finger hold inward normal beam + 0.06s release delay recall
- * - Extend speed 0.40 * 1.50 * slowFactorAt, recall speed 1.0 * slowFactorAt
- * - Beam collision checked during extend, at boundary arrival frame, and during recall
- * - Dual independent win conditions: capturedRatio >= 0.90 OR remainingArea <= 0.022
+ * Pure headless simulation for Acre by Acre — tuned to the reference video.
+ * - Perimeter patrol + hold to fire inward-normal beam + release to retract
+ * - Cut splits active polygon (keep enemy side if only one side has enemies, else smaller piece)
+ * - Enemies trapped inside the claimed side are removed (renderer plays ghost outline VFX)
+ * - Consecutive cuts build combo (x2, x3, ...), hit resets combo and costs 1 of 3 droplets
+ * - Win when >=98.5% captured (HUD displays 100%), final remaining region merged into captured
+ * - Revive (CONTINUE) restores all 3 droplets and resumes without resetting territory
  */
 import {
   buildShapePolygon,
@@ -16,31 +17,16 @@ import {
   splitPolygon,
   closestPointOnBoundary,
 } from './polygon.mjs';
-import { createEnemy, relocateInside, stepEnemiesAndProjectiles, findBeamCollision } from './enemies.mjs';
+import { createEnemy, stepEnemiesAndProjectiles, findBeamCollision } from './enemies.mjs';
 
-export const GOAL_PERCENT = 0.90;
-export const REMAIN_AREA_THRESHOLD = 0.022;
-export const BEAM_EXTEND_SPEED = 0.40 * 1.50;
-export const BEAM_RECALL_SPEED = 1.0;
+export const GOAL_PERCENT = 0.985;
+export const REMAIN_AREA_THRESHOLD = 0.004;
+export const BEAM_EXTEND_SPEED = 0.70;
+export const BEAM_RECALL_SPEED = 1.4;
 export const BEAM_RELEASE_DELAY = 0.06;
-export const PATROL_SPEED = 0.52;
+export const PATROL_SPEED = 0.32;
 export const START_HEARTS = 3;
-export const RECOVER_SEC = 0.72;
-export const SLOWMO_DURATION = 5.0;
-
-export function classifyDifficulty(levelIndex1Based, levelSpec) {
-  const enemies = levelSpec?.enemies || [];
-  const complexKinds = new Set(['baton', 'linkpair', 'cannon', 'conveyorCannon', 'webSpawner', 'chase', 'charger', 'bigOrbit', 'snake']);
-  let score = enemies.length;
-  for (const e of enemies) {
-    if (complexKinds.has(e.kind)) score += 1.6;
-    if ((e.speedRatio || 0) >= 0.22) score += 0.5;
-  }
-  if (levelIndex1Based === 843 || score >= 5.2 || (levelIndex1Based >= 30 && levelIndex1Based % 15 === 0)) return 'NIGHTMARE';
-  if (levelIndex1Based === 786 || score >= 3.8 || (levelIndex1Based >= 18 && levelIndex1Based % 10 === 0)) return 'VERY HARD';
-  if (levelIndex1Based === 933 || score >= 2.4 || (levelIndex1Based >= 7 && levelIndex1Based % 5 === 0)) return 'HARD';
-  return '';
-}
+export const RECOVER_SEC = 0.68;
 
 export function createAcreSim({
   levelNumber = 1,
@@ -55,41 +41,31 @@ export function createAcreSim({
   const initialArea = Math.max(1e-5, polygonArea(poly));
   let remainingArea = initialArea;
   const capturedPolys = [];
-  const slowZones = [];
   const projectiles = [];
 
-  const enemies = (levelSpec?.enemies || [{ x: 0.5, y: 0.5, angle: 0.6, speedRatio: 0.213 }])
+  const enemies = (levelSpec?.enemies || [{ x: 0.5, y: 0.5, angle: 0.6, speedRatio: 0.08 }])
     .map((e, idx) => createEnemy(e, idx, poly));
 
-  for (const e of enemies) {
-    if (e.kind === 'webSpawner') slowZones.push({ x: e.x, y: e.y, r: 0.13, factor: 0.48 });
-  }
-
-  let playerS = 0.08;
+  let playerS = Number.isFinite(levelSpec?.startS) ? levelSpec.startS : 0.08;
   let hearts = START_HEARTS;
   let moves = 0;
+  let combo = 0;
   let phase = 'patrol'; // 'patrol' | 'beam' | 'recover' | 'win' | 'lose'
   let recoverTimer = 0;
   let holding = false;
   let beam = null;
-  let slowMoLeft = 0;
-  let shieldActive = false;
   let time = 0;
   let winReason = '';
   let loseReason = '';
-  let freeReviveUsed = false;
-  const difficulty = classifyDifficulty(levelNumber, levelSpec);
   const events = [];
 
   const pushEvent = (type, data = {}) => events.push({ type, time, ...data });
 
-  function slowFactorAt(px, py) {
-    let f = 1.0;
-    for (const z of slowZones) {
-      if (Math.hypot(px - z.x, py - z.y) <= z.r) f = Math.min(f, z.factor);
-    }
-    return f;
-  }
+  const cloneEnemy = e => ({
+    kind: e.kind, x: e.x, y: e.y, radius: e.radius,
+    angle: e.angle, rotAngle: e.rotAngle, sep: e.sep,
+    trail: e.trail ? e.trail.map(p => ({ x: p.x, y: p.y })) : [],
+  });
 
   function getBeamEndpoints() {
     if (!beam) return null;
@@ -101,7 +77,7 @@ export function createAcreSim({
     if (phase !== 'patrol' || beam) return false;
     const sample = sampleBoundary(bIndex, playerS);
     const hit = raycastInward(bIndex, sample.edgeIdx, sample.launchX, sample.launchY, sample.nx, sample.ny);
-    if (!hit || hit.dist < 0.025) return false;
+    if (!hit || hit.dist < 0.02) return false;
     beam = {
       state: 'extend',
       ox: sample.launchX, oy: sample.launchY,
@@ -118,19 +94,20 @@ export function createAcreSim({
   }
 
   function applyHit(hit) {
+    const hitEnemy = hit.enemy || null;
     beam = null;
     holding = false;
-    if (shieldActive) {
-      shieldActive = false;
-      phase = 'patrol';
-      pushEvent('shieldBlock', { x: hit.x, y: hit.y });
-      return;
-    }
+    combo = 0;
     hearts = Math.max(0, hearts - 1);
-    pushEvent('hit', { x: hit.x, y: hit.y, hearts });
+    pushEvent('hit', {
+      x: hit.x, y: hit.y, hearts, combo,
+      enemyKind: hitEnemy?.kind || null,
+      enemyX: hitEnemy?.x ?? hit.x,
+      enemyY: hitEnemy?.y ?? hit.y,
+    });
     if (hearts <= 0) {
       phase = 'lose';
-      loseReason = 'A drifter hit your active beam!';
+      loseReason = 'Out of droplets';
       pushEvent('lose', { reason: loseReason });
     } else {
       phase = 'recover';
@@ -142,7 +119,9 @@ export function createAcreSim({
     if (!beam) return;
     const split = splitPolygon(poly, beam.startEdge, { x: beam.ox, y: beam.oy }, beam.endEdge, { x: beam.tx, y: beam.ty });
     const hitPt = { x: beam.tx, y: beam.ty };
+    const beamOrigin = { x: beam.ox, y: beam.oy };
     beam = null;
+    holding = false;
     if (!split) { phase = 'patrol'; return; }
 
     let enemiesInA = 0;
@@ -166,11 +145,13 @@ export function createAcreSim({
     remainingArea = polygonArea(poly);
     capturedPolys.push({ poly: claimedPoly, at: time, area: claimedArea });
 
+    // Enemies/projectiles trapped inside the claimed piece disappear (ghost VFX)
+    const trapped = [];
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       if (!pointInPolygon(e.x, e.y, poly)) {
-        if (e.kind === 'spike') enemies.splice(i, 1);
-        else relocateInside(e, poly);
+        trapped.push(cloneEnemy(e));
+        enemies.splice(i, 1);
       }
     }
     for (let i = projectiles.length - 1; i >= 0; i--) {
@@ -180,28 +161,50 @@ export function createAcreSim({
     const snap = closestPointOnBoundary(bIndex, hitPt.x, hitPt.y);
     if (snap) playerS = snap.s;
 
+    combo += 1;
     const capturedRatio = Math.max(0, Math.min(1, 1 - remainingArea / initialArea));
-    pushEvent('split', { claimedArea, capturedRatio, remainingArea, poly: claimedPoly });
+    pushEvent('split', {
+      claimedArea,
+      gainedRatio: claimedArea / initialArea,
+      capturedRatio,
+      remainingArea,
+      poly: claimedPoly,
+      combo,
+      cutOrigin: beamOrigin,
+      cutEnd: hitPt,
+      trapped,
+    });
 
-    if (capturedRatio >= goalPercent || remainingArea <= remainAreaThreshold) {
-      phase = 'win';
-      winReason = capturedRatio >= goalPercent ? 'goal_percent' : 'remain_area';
-      pushEvent('win', { capturedRatio, remainingArea, reason: winReason });
-    } else {
-      phase = 'patrol';
-    }
+    const isWin = capturedRatio >= goalPercent || remainingArea <= remainAreaThreshold;
+    if (isWin) { finishWin('goal'); }
+    else { phase = 'patrol'; }
+  }
+
+  function finishWin(reason = 'goal') {
+    capturedPolys.push({ poly, at: time, area: remainingArea });
+    const finalTrapped = [];
+    for (const e of enemies) finalTrapped.push(cloneEnemy(e));
+    enemies.length = 0;
+    projectiles.length = 0;
+    if (finalTrapped.length) pushEvent('trapped', { list: finalTrapped });
+    phase = 'win';
+    winReason = reason === 'force' ? 'goal_percent' : (capturedRatioNow() >= goalPercent ? 'goal_percent' : 'remain_area');
+    pushEvent('win', { capturedRatio: 1, remainingArea, reason: winReason, combo });
+  }
+
+  function capturedRatioNow() {
+    return Math.max(0, Math.min(1, 1 - remainingArea / initialArea));
   }
 
   function step(dt) {
     if (phase === 'win' || phase === 'lose') return;
     time += dt;
-    if (slowMoLeft > 0) slowMoLeft = Math.max(0, slowMoLeft - dt);
 
     stepEnemiesAndProjectiles({
       enemies, projectiles, poly, bIndex,
       beamSeg: getBeamEndpoints(),
       playerPos: sampleBoundary(bIndex, playerS),
-      dt: slowMoLeft > 0 ? dt * 0.42 : dt,
+      dt,
     });
 
     if (phase === 'recover') {
@@ -215,15 +218,12 @@ export function createAcreSim({
       return;
     }
     if (phase === 'beam' && beam) {
-      const seg = getBeamEndpoints();
-      const slow = seg ? slowFactorAt(seg.bx, seg.by) : 1;
-
       if (beam.state === 'extend') {
         if (!holding) {
           beam.state = 'delay';
           beam.delayLeft = BEAM_RELEASE_DELAY;
         } else {
-          beam.progress += (BEAM_EXTEND_SPEED * slow * dt) / Math.max(0.02, beam.dist);
+          beam.progress += (BEAM_EXTEND_SPEED * dt) / Math.max(0.02, beam.dist);
           if (beam.progress >= 1) {
             beam.progress = 1;
             const hitAtEdge = findBeamCollision(getBeamEndpoints(), enemies, projectiles);
@@ -237,7 +237,7 @@ export function createAcreSim({
         if (holding) beam.state = 'extend';
         else if (beam.delayLeft <= 0) beam.state = 'recall';
       } else if (beam.state === 'recall') {
-        beam.progress -= (BEAM_RECALL_SPEED * slow * dt) / Math.max(0.02, beam.dist);
+        beam.progress -= (BEAM_RECALL_SPEED * dt) / Math.max(0.02, beam.dist);
         if (beam.progress <= 0) {
           beam = null;
           phase = 'patrol';
@@ -252,16 +252,16 @@ export function createAcreSim({
   }
 
   function getSnapshot() {
-    const capturedRatio = Math.max(0, Math.min(1, 1 - remainingArea / initialArea));
+    const capturedRatio = phase === 'win' ? 1 : Math.max(0, Math.min(1, 1 - remainingArea / initialArea));
     return {
-      levelNumber, difficulty, phase, hearts, maxHearts: START_HEARTS, moves,
+      levelNumber, phase, hearts, maxHearts: START_HEARTS, moves, combo,
       initialArea, remainingArea, capturedRatio,
-      capturedPercent: Math.round(capturedRatio * 100),
+      capturedPercent: phase === 'win' ? 100 : Math.round(capturedRatio * 100),
       goalPercent, remainAreaThreshold, poly, capturedPolys,
       player: sampleBoundary(bIndex, playerS),
       beam: beam ? { ...beam, seg: getBeamEndpoints() } : null,
-      enemies, projectiles, slowZones, slowMoLeft, shieldActive,
-      winReason, loseReason, freeReviveLeft: !freeReviveUsed, time,
+      enemies, projectiles,
+      winReason, loseReason, time,
     };
   }
 
@@ -276,24 +276,28 @@ export function createAcreSim({
       holding = false;
       if (beam && beam.state === 'extend') { beam.state = 'delay'; beam.delayLeft = BEAM_RELEASE_DELAY; }
     },
+    forceWin() {
+      if (phase === 'win' || phase === 'lose') return false;
+      beam = null; holding = false;
+      finishWin('force');
+      return true;
+    },
+    forceLose() {
+      if (phase === 'win' || phase === 'lose') return false;
+      beam = null; holding = false; hearts = 0; combo = 0;
+      phase = 'lose';
+      loseReason = 'Out of droplets';
+      pushEvent('lose', { reason: loseReason });
+      return true;
+    },
     step,
-    activateSlowMo() {
-      if (phase === 'win' || phase === 'lose' || slowMoLeft > 0) return false;
-      slowMoLeft = SLOWMO_DURATION;
-      pushEvent('booster', { kind: 'slowmo' });
-      return true;
-    },
-    activateShield() {
-      if (phase === 'win' || phase === 'lose' || shieldActive) return false;
-      shieldActive = true;
-      pushEvent('booster', { kind: 'shield' });
-      return true;
-    },
-    revive({ free = true } = {}) {
+    revive() {
       if (phase !== 'lose') return false;
-      if (free) { if (freeReviveUsed) return false; freeReviveUsed = true; }
-      hearts = 1; phase = 'patrol'; beam = null; holding = false; shieldActive = true;
-      pushEvent('revive', { free });
+      hearts = START_HEARTS;
+      phase = 'recover';
+      recoverTimer = RECOVER_SEC * 0.7;
+      beam = null; holding = false; combo = 0;
+      pushEvent('revive', { hearts });
       return true;
     },
     drainEvents() { const out = events.slice(); events.length = 0; return out; },

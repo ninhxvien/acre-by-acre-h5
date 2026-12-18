@@ -1,343 +1,441 @@
 /**
- * Canvas 2D Soft-Neon & Rich VFX Renderer for Acre by Acre.
- * Includes: Eye-Care Soft Neon border, player motion trail, muzzle flash, beam tip sparks,
- * diagonal territory claim sweep, shockwave rings, damage vignette, slow-mo motes, and floating +XX% callouts.
+ * Canvas 2D renderer for Acre by Acre — matches the reference video:
+ * - Active polygon: thick double parallel neon rails (outer + inset inner line) with soft glow
+ * - Claimed pieces: palette-tinted translucent fill + thin neon outline; bright double border at 100%
+ * - Player orb with glow ring + trail, inward-normal beam with rounded luminous tip
+ * - Drifter visuals: spiky urchin, swirl head, snake C-trail, S-rune, pin needle, baton, cannon
+ * - Trapped enemy ghost outlines, floating combo praise texts, hit overlay + bubble rings
+ * - Daily field-to-field diagonal transition with glowing link path & white ring node
+ * - Rainbow "DAILY CLEAR!" / "LEVEL CLEAR!" celebration text
  */
-const TAU = Math.PI * 2;
+import { insetPoly } from './polygon.mjs';
+import { drawDrifter, drawGhost } from './neon-sprites.mjs';
 
-function tracePolyPath(ctx, poly, toX, toY) {
-  if (!poly || poly.length < 3) return;
+const TAU = Math.PI * 2;
+const CLEAR_COLORS = ['#ff4d6d', '#ff9a3d', '#ffe14d', '#a7f24d', '#5cd6ff', '#a25bff', '#ff47a3', '#ff8a3d', '#ffe14d', '#5ee86a', '#5cd6ff', '#ff5fa8'];
+
+function tracePoly(ctx, pts, toX, toY) {
+  if (!pts || pts.length < 3) return;
   ctx.beginPath();
-  ctx.moveTo(toX(poly[0].x), toY(poly[0].y));
-  for (let i = 1; i < poly.length; i++) ctx.lineTo(toX(poly[i].x), toY(poly[i].y));
+  ctx.moveTo(toX(pts[0].x), toY(pts[0].y));
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(toX(pts[i].x), toY(pts[i].y));
   ctx.closePath();
 }
 
-function drawNeonBorder(ctx, poly, fieldBox, palette, toX, toY, { eyeCare = true, beamActive = false } = {}) {
-  if (!poly || poly.length < 3) return;
+function makeGrad(ctx, poly, palette, toX, toY) {
   let minX = Infinity, maxX = -Infinity;
   for (const p of poly) {
     const px = toX(p.x);
     if (px < minX) minX = px;
     if (px > maxX) maxX = px;
   }
-  const grad = ctx.createLinearGradient(minX, fieldBox.y, Math.max(minX + 1, maxX), fieldBox.y);
-  palette.stops.forEach((c, i) => grad.addColorStop(palette.stops.length > 1 ? i / (palette.stops.length - 1) : 0, c));
+  const g = ctx.createLinearGradient(minX, 0, Math.max(minX + 2, maxX), 0);
+  palette.stops.forEach((c, i) => g.addColorStop(i / (palette.stops.length - 1), c));
+  return g;
+}
 
-  const focusDim = beamActive ? 0.84 : 1.0;
+function strokeDoubleBorder(ctx, poly, palette, toX, toY, scale = 1) {
+  const grad = makeGrad(ctx, poly, palette, toX, toY);
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
+  // Outer rail + glow
   ctx.save();
-  ctx.globalAlpha = (eyeCare ? 0.55 : 0.9) * focusDim;
-  ctx.shadowColor = palette.glow || palette.stops[0];
-  ctx.shadowBlur = eyeCare ? 7 : 14;
+  ctx.shadowColor = palette.glow;
+  ctx.shadowBlur = 18 * scale;
   ctx.strokeStyle = grad;
-  ctx.lineWidth = eyeCare ? 5.8 : 7.0;
-  tracePolyPath(ctx, poly, toX, toY);
+  ctx.lineWidth = 4.3 * scale;
+  tracePoly(ctx, poly, toX, toY);
   ctx.stroke();
   ctx.restore();
 
-  tracePolyPath(ctx, poly, toX, toY);
-  ctx.globalAlpha = (eyeCare ? 0.92 : 1.0) * focusDim;
+  // Crisp outer core
   ctx.strokeStyle = grad;
-  ctx.lineWidth = eyeCare ? 5.6 : 6.6;
+  ctx.lineWidth = 3.2 * scale;
+  tracePoly(ctx, poly, toX, toY);
   ctx.stroke();
 
-  tracePolyPath(ctx, poly, toX, toY);
-  ctx.globalAlpha = (eyeCare ? 0.44 : 0.7) * focusDim;
-  ctx.strokeStyle = palette.core || 'rgba(255, 250, 240, 0.55)';
-  ctx.lineWidth = eyeCare ? 2.0 : 2.5;
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawSpiderWeb(ctx, z, fieldBox, toX, toY) {
-  const cx = toX(z.x), cy = toY(z.y), R = z.r * fieldBox.size;
-  ctx.save();
-  ctx.strokeStyle = 'rgba(182, 186, 214, 0.34)';
-  ctx.lineWidth = 1.0;
-  for (let i = 0; i < 8; i++) {
-    const a = (TAU * i) / 8;
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
-  }
-  for (let ring = 1; ring <= 4; ring++) {
-    const rr = (R * ring) / 4;
-    ctx.beginPath();
-    for (let i = 0; i <= 8; i++) {
-      const a = (TAU * i) / 8;
-      if (i === 0) ctx.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
-      else ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
-    }
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawEnemy(ctx, e, fieldBox, animTime, toX, toY) {
-  const ex = toX(e.x), ey = toY(e.y), r = Math.max(6.5, e.radius * fieldBox.size);
-  ctx.save();
-  if (e.kind === 'ghost' && !e.visible) ctx.globalAlpha = 0.24;
-
-  if (e.path && e.path.length >= 2) {
+  // Inner parallel rail (inset by ~1.9% of field size)
+  const inset = insetPoly(poly, 0.019 / Math.max(0.92, scale));
+  if (inset && inset.length >= 3) {
     ctx.save();
-    ctx.setLineDash([2.5, 5.5]);
-    ctx.strokeStyle = 'rgba(180, 190, 224, 0.34)';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(toX(e.path[0].x), toY(e.path[0].y));
-    for (let i = 1; i < e.path.length; i++) ctx.lineTo(toX(e.path[i].x), toY(e.path[i].y));
-    if (e.closed) ctx.closePath();
+    ctx.shadowColor = palette.glow;
+    ctx.shadowBlur = 7 * scale;
+    ctx.strokeStyle = grad;
+    ctx.globalAlpha = 0.95;
+    ctx.lineWidth = 1.85 * scale;
+    tracePoly(ctx, inset, toX, toY);
     ctx.stroke();
     ctx.restore();
   }
-
-  if (e.kind === 'baton' || e.kind === 'linkpair') {
-    const half = e.sep * 0.65 * fieldBox.size;
-    const dx = Math.cos(e.rotAngle) * half, dy = Math.sin(e.rotAngle) * half;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(242, 72, 158, 0.18)'; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.moveTo(ex - dx, ey - dy); ctx.lineTo(ex + dx, ey + dy); ctx.stroke();
-    ctx.strokeStyle = '#ea4c9c'; ctx.lineWidth = 2.8; ctx.stroke();
-    for (const sgn of [-1, 1]) {
-      const px = ex + dx * sgn, py = ey + dy * sgn;
-      ctx.beginPath(); ctx.arc(px, py, r * 0.88, 0, TAU);
-      ctx.fillStyle = '#0c102a'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#ea4c9c'; ctx.stroke();
-      ctx.beginPath(); ctx.arc(px, py, r * 0.3, 0, TAU); ctx.fillStyle = '#f8c8e2'; ctx.fill();
-    }
-    ctx.restore();
-    return;
-  }
-
-  if (e.kind === 'snake' && e.trail?.length) {
-    for (let i = e.trail.length - 1; i >= 1; i--) {
-      const tp = e.trail[i];
-      ctx.beginPath(); ctx.arc(toX(tp.x), toY(tp.y), Math.max(2.8, r * (0.86 - i * 0.13)), 0, TAU);
-      ctx.strokeStyle = '#e84d9c'; ctx.lineWidth = 2.1; ctx.stroke();
-    }
-  }
-
-  if (e.kind === 'chase' || e.kind === 'charger') {
-    ctx.translate(ex, ey); ctx.rotate(e.angle || 0);
-    ctx.beginPath(); ctx.moveTo(-r * 0.65, -r * 0.34); ctx.lineTo(-r * (1.3 + Math.sin(animTime * 24) * 0.2), 0); ctx.lineTo(-r * 0.65, r * 0.34); ctx.closePath();
-    ctx.fillStyle = '#f0c44d'; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(r * 1.1, 0); ctx.lineTo(-r * 0.82, -r * 0.78); ctx.lineTo(-r * 0.42, 0); ctx.lineTo(-r * 0.82, r * 0.78); ctx.closePath();
-    ctx.fillStyle = '#140c28'; ctx.fill(); ctx.lineWidth = 2.3; ctx.strokeStyle = '#ea4c9c'; ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  if (e.kind === 'spike') {
-    ctx.translate(ex, ey); ctx.rotate(animTime * 0.45);
-    ctx.beginPath();
-    for (let i = 0; i < 12; i++) {
-      const rr = i % 2 === 0 ? r * 1.12 : r * 0.5;
-      const a = (TAU * i) / 12;
-      if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-    }
-    ctx.closePath(); ctx.fillStyle = 'rgba(234, 76, 156, 0.16)'; ctx.fill(); ctx.lineWidth = 2.0; ctx.strokeStyle = '#ea4c9c'; ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  ctx.beginPath(); ctx.arc(ex, ey, r * (1.35 + Math.sin(animTime * 5 + e.id) * 0.08), 0, TAU);
-  ctx.fillStyle = 'rgba(234, 76, 156, 0.12)'; ctx.fill();
-  ctx.beginPath(); ctx.arc(ex, ey, r, 0, TAU); ctx.fillStyle = '#10122e'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#ea4c9c'; ctx.stroke();
-  if (e.kind === 'bigOrbit' || e.kind === 'orbit') {
-    ctx.beginPath(); ctx.arc(ex, ey, r * 0.54, 0, TAU); ctx.lineWidth = 1.8; ctx.strokeStyle = '#f29bc9'; ctx.stroke();
-  } else if (e.kind === 'cannon' || e.kind === 'conveyorCannon') {
-    ctx.save(); ctx.translate(ex, ey); ctx.rotate(e.angle || 0);
-    ctx.strokeStyle = '#f6b8da'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r * 1.18, 0); ctx.stroke();
-    ctx.restore();
-  } else {
-    ctx.beginPath(); ctx.arc(ex, ey, r * 0.32, 0, TAU); ctx.fillStyle = '#f7cce3'; ctx.fill();
-  }
   ctx.restore();
+}
+
+function strokeThinBorder(ctx, poly, palette, toX, toY, alpha = 1) {
+  const grad = makeGrad(ctx, poly, palette, toX, toY);
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.globalAlpha = alpha;
+  ctx.shadowColor = palette.glow;
+  ctx.shadowBlur = 5;
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 1.8;
+  tracePoly(ctx, poly, toX, toY);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function fillPoly(ctx, poly, color, toX, toY) {
+  tracePoly(ctx, poly, toX, toY);
+  ctx.fillStyle = color;
+  ctx.fill();
 }
 
 export function renderAcreFrame({
-  bg, ov, w, h, ovW, ovH, fieldBox, palette, snap,
-  sparks, sweeps, rings, callouts, playerTrail, confetti,
-  shakeMag, damageFlash, animTime, eyeCare = true,
+  bg, ov, w, h, ovW, ovH, fieldBox, palette, snap, animTime,
+  playerTrail = [], comboTexts = [], ghosts = [], cutFlashes = [],
+  hitFx = null, reviveFx = null, winFx = null, transition = null, dailyLink = null,
+  stageOffX = 0, stageOffY = 0,
 }) {
   const toX = nx => fieldBox.x + nx * fieldBox.size;
   const toY = ny => fieldBox.y + ny * fieldBox.size;
+  const size = fieldBox.size;
+  const winMode = snap?.phase === 'win';
 
   bg.clearRect(0, 0, w, h);
   bg.save();
-  if (shakeMag > 0.2) bg.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
 
-  if (snap.slowMoLeft > 0) {
-    const glow = bg.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, fieldBox.size * 0.65);
-    glow.addColorStop(0, 'rgba(72, 201, 235, 0.11)');
-    glow.addColorStop(1, 'rgba(12, 17, 38, 0)');
-    bg.fillStyle = glow;
-    bg.fillRect(0, 0, w, h);
-    // Floating slow-mo time motes
+  if (transition) {
+    // === Daily field transition: old field slides bottom-left, next field enters from top-right ===
+    const t = Math.min(1, Math.max(0, transition.t));
+    const e = t * t * (3 - 2 * t);
+    const oldSnap = transition.oldSnap, nextSnap = transition.nextSnap, nextPal = transition.nextPalette;
+    const offOldX = -0.42 * size * e, offOldY = 0.34 * size * e;
+    const offNewX = 0.66 * size * (1 - e), offNewY = -0.58 * size * (1 - e);
+
+    // Old completed field (translated)
     bg.save();
-    bg.fillStyle = 'rgba(110, 230, 255, 0.38)';
-    for (let i = 0; i < 12; i++) {
-      const mx = fieldBox.x + ((i * 73 + animTime * 14) % fieldBox.size);
-      const my = fieldBox.y + ((i * 109 + Math.sin(animTime * 2 + i) * 18 + fieldBox.size) % fieldBox.size);
-      bg.beginPath(); bg.arc(mx, my, 1.8 + (i % 2), 0, TAU); bg.fill();
+    bg.translate(offOldX, offOldY);
+    if (oldSnap) {
+      for (const c of oldSnap.capturedPolys) {
+        fillPoly(bg, c.poly, palette.fill, toX, toY);
+        strokeDoubleBorder(bg, c.poly, palette, toX, toY, 0.9);
+      }
     }
     bg.restore();
+
+    // Next field (translated)
+    bg.save();
+    bg.translate(offNewX, offNewY);
+    bg.globalAlpha = Math.min(1, 0.28 + e * 0.9);
+    if (nextSnap) {
+      fillPoly(bg, nextSnap.poly, '#070625', toX, toY);
+      strokeDoubleBorder(bg, nextSnap.poly, nextPal, toX, toY, 0.95);
+      for (const en of nextSnap.enemies) drawDrifter(bg, en, nextPal, animTime, toX, toY, size, 1);
+    }
+    bg.restore();
+
+    // Bright blue diagonal link line + white ring node between old corner and next edge
+    const oa = transition.oldAnchor || { x: 0.624, y: 0.268 };
+    const na = transition.newAnchor || { x: 0.18, y: 0.74 };
+    const ax = toX(oa.x) + offOldX, ay = toY(oa.y) + offOldY;
+    const bx = toX(na.x) + offNewX, by = toY(na.y) + offNewY;
+    bg.save();
+    bg.lineCap = 'round';
+    bg.shadowColor = 'rgba(90, 160, 255, 0.9)';
+    bg.shadowBlur = 10;
+    bg.strokeStyle = '#5a9cff';
+    bg.lineWidth = 2.2;
+    bg.beginPath(); bg.moveTo(ax, ay); bg.lineTo(bx, by); bg.stroke();
+    bg.shadowBlur = 0;
+    bg.strokeStyle = 'rgba(220, 240, 255, 0.7)';
+    bg.lineWidth = 0.9;
+    bg.stroke();
+    const nx = ax + (bx - ax) * 0.52, ny = ay + (by - ay) * 0.52;
+    bg.beginPath(); bg.arc(nx, ny, 6.2, 0, TAU);
+    bg.fillStyle = '#0a1240'; bg.fill();
+    bg.strokeStyle = '#f2f6ff'; bg.lineWidth = 2; bg.stroke();
+    bg.restore();
+
+    renderOverlayEffects(ov, ovW, ovH, { confetti: transition.confetti || [], animTime });
+    return;
   }
 
+  // === Daily faint grey link line (turns bright at 100%) ===
+  if (dailyLink) {
+    bg.save();
+    bg.lineCap = 'round';
+    if (dailyLink.bright) {
+      bg.shadowColor = 'rgba(90, 160, 255, 0.9)';
+      bg.shadowBlur = 10;
+      bg.strokeStyle = '#5a9cff';
+      bg.lineWidth = 2.4;
+    } else {
+      bg.strokeStyle = 'rgba(200, 205, 225, 0.22)';
+      bg.lineWidth = 1.5;
+    }
+    bg.beginPath();
+    bg.moveTo(toX(dailyLink.x1), toY(dailyLink.y1));
+    bg.lineTo(toX(dailyLink.x2), toY(dailyLink.y2));
+    bg.stroke();
+    bg.restore();
+  }
+
+  // === Claimed pieces ===
   for (const c of snap.capturedPolys) {
-    tracePolyPath(bg, c.poly, toX, toY);
-    bg.fillStyle = palette.fill; bg.fill();
-    bg.strokeStyle = 'rgba(255,255,255,0.06)'; bg.lineWidth = 1; bg.stroke();
+    fillPoly(bg, c.poly, palette.fill, toX, toY);
+    if (winMode) strokeDoubleBorder(bg, c.poly, palette, toX, toY, 1.0);
+    else strokeThinBorder(bg, c.poly, palette, toX, toY, 0.95);
   }
 
-  // Diagonal luminous sweep across freshly claimed territory
-  for (const sw of sweeps) {
-    const u = sw.age / sw.life;
-    if (u >= 1) continue;
-    bg.save();
-    tracePolyPath(bg, sw.poly, toX, toY);
-    bg.clip();
-    bg.fillStyle = `rgba(140, 230, 255, ${(1 - u) * 0.22})`;
-    bg.fill();
-    const scanX = fieldBox.x - fieldBox.size * 0.3 + u * fieldBox.size * 1.6;
-    const lg = bg.createLinearGradient(scanX - 36, fieldBox.y, scanX + 36, fieldBox.y + 40);
-    lg.addColorStop(0, 'rgba(255,255,255,0)');
-    lg.addColorStop(0.5, `rgba(210, 248, 255, ${(1 - u) * 0.42})`);
-    lg.addColorStop(1, 'rgba(255,255,255,0)');
-    bg.fillStyle = lg;
-    bg.fillRect(fieldBox.x, fieldBox.y, fieldBox.size, fieldBox.size);
-    bg.restore();
+  // === Active polygon (skipped when win: remaining region already merged into capturedPolys) ===
+  if (!winMode) {
+    fillPoly(bg, snap.poly, '#070625', toX, toY);
+    strokeDoubleBorder(bg, snap.poly, palette, toX, toY, 1.0);
   }
 
-  tracePolyPath(bg, snap.poly, toX, toY);
-  bg.fillStyle = eyeCare ? '#101733' : '#050822';
-  bg.fill();
+  // === Ghost outlines of trapped enemies ===
+  for (const g of ghosts) drawGhost(bg, g, animTime, toX, toY, size);
 
-  if (snap.slowZones.length) {
-    bg.save();
-    tracePolyPath(bg, snap.poly, toX, toY);
-    bg.clip();
-    for (const z of snap.slowZones) drawSpiderWeb(bg, z, fieldBox, toX, toY);
-    bg.restore();
-  }
-
-  drawNeonBorder(bg, snap.poly, fieldBox, palette, toX, toY, { eyeCare, beamActive: Boolean(snap.beam) });
-
-  // Player motion trail along perimeter
+  // === Player trail ===
   if (playerTrail.length > 1) {
     bg.save();
     bg.lineCap = 'round';
     for (let i = 1; i < playerTrail.length; i++) {
       const p0 = playerTrail[i - 1], p1 = playerTrail[i];
-      const frac = i / playerTrail.length;
-      bg.strokeStyle = palette.player;
-      bg.globalAlpha = frac * 0.32;
-      bg.lineWidth = 2 + frac * 4;
+      const f = i / playerTrail.length;
+      bg.strokeStyle = palette.orb;
+      bg.globalAlpha = f * 0.30;
+      bg.lineWidth = 1.5 + f * 3.2;
       bg.beginPath(); bg.moveTo(toX(p0.x), toY(p0.y)); bg.lineTo(toX(p1.x), toY(p1.y)); bg.stroke();
     }
     bg.restore();
   }
 
+  // === Beam ===
   if (snap.beam?.seg) {
     const { ax, ay, bx, by } = snap.beam.seg;
     const sx = toX(ax), sy = toY(ay), ex = toX(bx), ey = toY(by);
-    const recalling = snap.beam.state === 'recall';
     bg.save();
     bg.lineCap = 'round';
-    bg.strokeStyle = recalling ? 'rgba(234, 76, 156, 0.22)' : 'rgba(92, 220, 246, 0.22)';
-    bg.lineWidth = 8.5; bg.beginPath(); bg.moveTo(sx, sy); bg.lineTo(ex, ey); bg.stroke();
-    bg.strokeStyle = recalling ? '#ea5c9f' : '#64dbf2'; bg.lineWidth = 3.0; bg.stroke();
-    bg.strokeStyle = 'rgba(255, 255, 255, 0.78)'; bg.lineWidth = 1.1; bg.stroke();
-    bg.beginPath(); bg.arc(ex, ey, 5.2, 0, TAU); bg.fillStyle = recalling ? '#ffd2ea' : '#eafaff'; bg.fill();
+    bg.shadowColor = palette.glow;
+    bg.shadowBlur = 10;
+    bg.strokeStyle = palette.beam;
+    bg.lineWidth = 5.2;
+    bg.beginPath(); bg.moveTo(sx, sy); bg.lineTo(ex, ey); bg.stroke();
+    bg.shadowBlur = 3;
+    bg.strokeStyle = palette.beamCore;
+    bg.lineWidth = 2.2;
+    bg.beginPath(); bg.moveTo(sx, sy); bg.lineTo(ex, ey); bg.stroke();
+    bg.shadowBlur = 0;
+    bg.beginPath(); bg.arc(ex, ey, 4.4, 0, TAU);
+    bg.fillStyle = palette.beamCore; bg.fill();
+    bg.beginPath(); bg.arc(sx, sy, 5.2, 0, TAU);
+    bg.strokeStyle = palette.beamCore; bg.lineWidth = 1.2; bg.stroke();
     bg.restore();
   }
 
-  for (const e of snap.enemies) drawEnemy(bg, e, fieldBox, animTime, toX, toY);
-  for (const p of snap.projectiles) {
-    const px = toX(p.x), py = toY(p.y), pr = Math.max(3.6, p.r * fieldBox.size);
-    bg.save();
-    bg.beginPath(); bg.arc(px, py, pr * 1.6, 0, TAU); bg.fillStyle = 'rgba(234, 76, 156, 0.16)'; bg.fill();
-    bg.beginPath(); bg.arc(px, py, pr, 0, TAU); bg.fillStyle = '#f278ba'; bg.fill();
-    bg.restore();
-  }
-
-  const pl = snap.player;
-  const plx = toX(pl.x), ply = toY(pl.y);
-  bg.save();
-  if (snap.phase === 'recover' && Math.floor(animTime * 18) % 2 === 0) bg.globalAlpha = 0.38;
-  if (snap.phase === 'patrol') {
-    bg.strokeStyle = 'rgba(255, 255, 255, 0.24)'; bg.lineWidth = 1.6; bg.setLineDash([3.5, 4.5]);
-    bg.beginPath(); bg.moveTo(plx, ply); bg.lineTo(plx + pl.nx * 20, ply + pl.ny * 20); bg.stroke();
-    bg.setLineDash([]);
-  }
-  if (snap.shieldActive) {
-    bg.beginPath(); bg.arc(plx, ply, 15.5 + Math.sin(animTime * 8) * 1.4, 0, TAU);
-    bg.strokeStyle = 'rgba(182, 128, 245, 0.9)'; bg.lineWidth = 2.2; bg.stroke();
-  }
-  bg.beginPath(); bg.arc(plx, ply, 13, 0, TAU); bg.fillStyle = 'rgba(255, 232, 120, 0.15)'; bg.fill();
-  bg.beginPath(); bg.arc(plx, ply, 8.2, 0, TAU); bg.fillStyle = '#080c28'; bg.fill(); bg.lineWidth = 2.6; bg.strokeStyle = palette.player; bg.stroke();
-  bg.beginPath(); bg.arc(plx, ply, 3.2, 0, TAU); bg.fillStyle = '#f4f7ff'; bg.fill();
-  bg.restore();
-
-  // Shockwave rings (muzzle flash, hit pulse, shield deflect, win wave)
-  for (const rg of rings) {
-    const u = rg.age / rg.life;
+  // === Cut flash lines ===
+  for (const cf of cutFlashes) {
+    const u = cf.age / cf.life;
     if (u >= 1) continue;
-    const ease = 1 - (1 - u) * (1 - u);
     bg.save();
-    bg.globalAlpha = (1 - u) * rg.alpha;
-    bg.strokeStyle = rg.color;
-    bg.lineWidth = Math.max(1, rg.lw * (1 - u * 0.6));
+    bg.globalAlpha = (1 - u) * 0.85;
+    bg.strokeStyle = '#ffffff';
+    bg.shadowColor = palette.glow;
+    bg.shadowBlur = 10;
+    bg.lineWidth = 2.4 * (1 - u * 0.5);
     bg.beginPath();
-    bg.arc(rg.x, rg.y, rg.r0 + (rg.r1 - rg.r0) * ease, 0, TAU);
+    bg.moveTo(toX(cf.ax), toY(cf.ay));
+    bg.lineTo(toX(cf.bx), toY(cf.by));
     bg.stroke();
     bg.restore();
   }
 
-  // Sparks & shards
-  for (const s of sparks) {
-    const u = s.age / s.life;
-    if (u >= 1) continue;
-    bg.save();
-    bg.globalAlpha = (1 - u) * 0.9;
-    bg.fillStyle = s.color;
-    bg.beginPath();
-    bg.arc(s.x, s.y, s.r * (1 - u * 0.45), 0, TAU);
-    bg.fill();
-    bg.restore();
-  }
+  // === Enemies (glow) ===
+  for (const e of snap.enemies) drawDrifter(bg, e, palette, animTime, toX, toY, size, 1);
 
-  // Floating +XX% / NICE CUT! callouts
-  for (const c of callouts) {
-    const u = c.age / c.life;
-    if (u >= 1) continue;
-    const pop = u < 0.18 ? 0.7 + (u / 0.18) * 0.42 : 1.12 - Math.min(0.12, (u - 0.18) * 0.25);
-    bg.save();
-    bg.translate(c.x, c.y - u * 34);
-    bg.scale(pop, pop);
-    bg.globalAlpha = Math.min(1, (1 - u) * 1.9);
-    bg.font = '900 16px "Outfit", system-ui, sans-serif';
-    bg.textAlign = 'center';
-    bg.strokeStyle = 'rgba(8, 12, 34, 0.9)';
-    bg.lineWidth = 4;
-    bg.strokeText(c.text, 0, 0);
-    bg.fillStyle = c.color;
-    bg.fillText(c.text, 0, 0);
-    bg.restore();
-  }
-
-  // Soft crimson damage edge vignette on hit
-  if (damageFlash > 0.01) {
-    const vg = bg.createRadialGradient(w * 0.5, h * 0.5, fieldBox.size * 0.32, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
-    vg.addColorStop(0, 'rgba(244, 63, 94, 0)');
-    vg.addColorStop(1, `rgba(244, 63, 94, ${damageFlash * 0.34})`);
-    bg.fillStyle = vg;
-    bg.fillRect(0, 0, w, h);
+  // === Player orb ===
+  const pl = snap.player;
+  const px = toX(pl.x), py = toY(pl.y);
+  bg.save();
+  const hidden = snap.phase === 'recover' && Math.floor(animTime * 16) % 2 === 0;
+  if (!hidden) {
+    bg.shadowColor = palette.orbGlow;
+    bg.shadowBlur = 12;
+    bg.beginPath(); bg.arc(px, py, 11, 0, TAU);
+    bg.fillStyle = palette.glow; bg.globalAlpha = 0.35; bg.fill();
+    bg.globalAlpha = 1;
+    bg.beginPath(); bg.arc(px, py, 7.6, 0, TAU);
+    bg.fillStyle = '#0a1240'; bg.fill();
+    bg.strokeStyle = palette.orb; bg.lineWidth = 2.6; bg.stroke();
+    bg.shadowBlur = 5;
+    bg.beginPath(); bg.arc(px, py, 3.0, 0, TAU);
+    bg.fillStyle = '#f4f8ff'; bg.fill();
   }
   bg.restore();
 
+  // === Floating combo praise text ===
+  for (const ct of comboTexts) {
+    const u = ct.age / ct.life;
+    if (u >= 1) continue;
+    const pop = u < 0.14 ? 0.7 + (u / 0.14) * 0.42 : u < 0.24 ? 1.12 - ((u - 0.14) / 0.1) * 0.12 : 1.0;
+    const fade = u > 0.68 ? Math.max(0, 1 - (u - 0.68) / 0.32) : 1;
+    const cx = toX(ct.x), cy = toY(ct.y) - u * 10;
+    bg.save();
+    bg.translate(cx, cy);
+    bg.scale(pop, pop);
+    bg.globalAlpha = fade;
+    bg.textAlign = 'center';
+    bg.lineJoin = 'round';
+    const hasWord = Boolean(ct.word);
+    if (hasWord) {
+      bg.font = '700 19px "Titan One", "Fredoka", sans-serif';
+      bg.strokeStyle = 'rgba(24, 12, 46, 0.9)';
+      bg.lineWidth = 4.5;
+      bg.strokeText(ct.word, 0, -8);
+      bg.fillStyle = '#ffe45c';
+      bg.fillText(ct.word, 0, -8);
+    }
+    if (ct.combo >= 2) {
+      const y2 = hasWord ? 11 : 0;
+      bg.font = '700 14px "Titan One", "Fredoka", sans-serif';
+      bg.strokeStyle = 'rgba(8, 20, 44, 0.9)';
+      bg.lineWidth = 4;
+      const txt = `COMBO x${ct.combo}`;
+      bg.strokeText(txt, 0, y2);
+      bg.fillStyle = '#5ef0ff';
+      bg.fillText(txt, 0, y2);
+    }
+    bg.restore();
+  }
+
+  // === REVIVE! celebration text + cyan particles ===
+  if (reviveFx) {
+    const age = reviveFx.age;
+    const inU = Math.min(1, age / 0.2);
+    const outU = age > 1.05 ? Math.max(0, 1 - (age - 1.05) / 0.45) : 1;
+    const sc = inU < 0.7 ? 0.7 + (inU / 0.7) * 0.42 : 1.12 - ((inU - 0.7) / 0.3) * 0.12;
+    bg.save();
+    bg.translate(w * 0.5, Math.max(40, fieldBox.y - 6) + (1 - outU) * -14);
+    bg.scale(sc, sc);
+    bg.globalAlpha = outU;
+    bg.textAlign = 'center'; bg.textBaseline = 'middle';
+    bg.font = '700 34px "Titan One", "Fredoka", sans-serif';
+    bg.shadowColor = 'rgba(60, 235, 255, 0.95)'; bg.shadowBlur = 14;
+    bg.fillStyle = '#62f2ff';
+    bg.fillText('REVIVE!', 0, 0);
+    bg.restore();
+    // cyan C-rings + triangles bursting around center
+    for (const p of reviveFx.parts) {
+      const t = age - p.delay;
+      if (t < 0 || t > 1.0) continue;
+      const e = 1 - (1 - t) * (1 - t);
+      const px = toX(p.x) + Math.cos(p.ang) * p.dist * size * e;
+      const py = toY(p.y) + Math.sin(p.ang) * p.dist * size * e;
+      bg.save();
+      bg.globalAlpha = Math.max(0, 1 - t) * 0.85;
+      bg.strokeStyle = p.color; bg.fillStyle = p.color;
+      if (p.kind === 'tri') {
+        bg.translate(px, py); bg.rotate(p.ang + t * 2.4);
+        bg.beginPath(); bg.moveTo(0, -p.r); bg.lineTo(p.r * 0.9, p.r * 0.75); bg.lineTo(-p.r * 0.9, p.r * 0.75); bg.closePath(); bg.fill();
+      } else {
+        bg.lineWidth = 2.2; bg.lineCap = 'round';
+        bg.beginPath(); bg.arc(px, py, p.r * (0.7 + e * 0.4), 0.5, Math.PI * 1.65); bg.stroke();
+      }
+      bg.restore();
+    }
+  }
+
+  // === Hit VFX: white flare at impact (full-screen maroon tint + bubble rings are drawn on overlay) ===
+  if (hitFx) {
+    const age = hitFx.age;
+    if (age < 0.5) {
+      const u = age / 0.5;
+      const hx = toX(hitFx.x), hy = toY(hitFx.y);
+      bg.save();
+      bg.globalAlpha = (1 - u) * 0.95;
+      bg.shadowColor = '#ffffff'; bg.shadowBlur = 16;
+      bg.strokeStyle = '#ffffff'; bg.lineWidth = 2.6 * (1 - u * 0.5);
+      bg.beginPath(); bg.arc(hx, hy, 8 + u * 26, 0, TAU); bg.stroke();
+      bg.fillStyle = 'rgba(255,255,255,0.55)';
+      bg.beginPath(); bg.arc(hx, hy, 9 * (1 - u), 0, TAU); bg.fill();
+      bg.restore();
+    }
+  }
+
+  // === Win celebration text ===
+  if (winFx) {
+    const age = winFx.age;
+    if (age > 0.08) {
+      const u = Math.min(1, (age - 0.08) / 0.18);
+      const pop = u < 0.65 ? 0.66 + u * 0.62 : 1.09 - ((u - 0.65) / 0.35) * 0.09;
+      const fade = age > winFx.dur - 0.38 ? Math.max(0, (winFx.dur - age) / 0.38) : 1;
+      const chars = [...winFx.text];
+      const fs = Math.round(size * 0.115);
+      bg.save();
+      bg.translate(w * 0.5, fieldBox.y + size * 0.5);
+      bg.scale(pop, pop);
+      bg.globalAlpha = fade;
+      bg.font = `700 ${fs}px "Titan One", "Fredoka", sans-serif`;
+      bg.textAlign = 'center';
+      bg.textBaseline = 'middle';
+      const widths = chars.map(ch => bg.measureText(ch).width);
+      let total = 0;
+      for (const wd of widths) total += wd;
+      let cx = -total / 2;
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const ccx = cx + widths[i] / 2;
+        const bob = Math.sin(animTime * 3.6 + i * 0.8) * 1.2;
+        bg.save();
+        bg.shadowColor = 'rgba(0,0,0,0.5)'; bg.shadowBlur = 6;
+        bg.fillStyle = CLEAR_COLORS[i % CLEAR_COLORS.length];
+        bg.fillText(ch, ccx, bob);
+        bg.restore();
+        cx += widths[i];
+      }
+      bg.restore();
+    }
+  }
+
+  bg.restore();
+  renderOverlayEffects(ov, ovW, ovH, {
+    confetti: winFx?.confetti || [],
+    animTime, hitFx,
+    hitX: hitFx ? toX(hitFx.x) + (stageOffX || 0) : 0,
+    hitY: hitFx ? toY(hitFx.y) + (stageOffY || 0) : 0,
+    size,
+  });
+}
+
+function renderOverlayEffects(ov, ovW, ovH, { confetti, animTime, hitFx, hitX, hitY, size }) {
+  if (!ov) return;
   ov.clearRect(0, 0, ovW, ovH);
+  // Full-screen maroon tint + expanding bubble rings after a hit (matches video frame 0:35-0:38)
+  if (hitFx && hitFx.age >= 0.14 && hitFx.age < 1.2) {
+    const age = hitFx.age;
+    const v = (age - 0.14) / 1.06;
+    const strength = v < 0.25 ? v / 0.25 : 1 - (v - 0.25) / 0.75;
+    ov.save();
+    ov.fillStyle = `rgba(92, 12, 60, ${Math.max(0, strength) * 0.46})`;
+    ov.fillRect(0, 0, ovW, ovH);
+    const t = age - 0.14;
+    for (const b of hitFx.bubbles) {
+      const d = b.dist * size * Math.min(1, t * 1.7);
+      const ox = hitX + Math.cos(b.ang) * d;
+      const oy = hitY + Math.sin(b.ang) * d;
+      const rr = b.r * (1 + t * 0.45);
+      ov.globalAlpha = Math.max(0, Math.min(1, 1 - t / 0.95)) * 0.78;
+      ov.strokeStyle = b.color;
+      ov.lineWidth = 1.8;
+      ov.beginPath(); ov.arc(ox, oy, rr, 0, TAU); ov.stroke();
+    }
+    ov.restore();
+  }
+  if (!confetti || !confetti.length) return;
   for (const f of confetti) {
     const u = (animTime - f.at) / f.life;
     if (u < 0 || u >= 1) continue;
@@ -345,7 +443,7 @@ export function renderAcreFrame({
     const drag = (1 - Math.exp(-2.2 * age)) / 2.2;
     const tilt = Math.cos(f.a + age * f.spin * 0.55);
     ov.save();
-    ov.translate(f.x + f.dx * drag + age * 18 * Math.sin(f.a + age * 7), f.y + f.dy * drag + 420 * age * age);
+    ov.translate(f.x + f.dx * drag + age * 16 * Math.sin(f.a + age * 7), f.y + f.dy * drag + 410 * age * age);
     ov.globalAlpha = Math.max(0, Math.min(1, (1 - u) * 3.8));
     ov.rotate(f.a + age * f.spin);
     ov.scale(0.24 + 0.76 * Math.abs(tilt), 1);

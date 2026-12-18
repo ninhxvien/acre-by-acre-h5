@@ -260,6 +260,29 @@ export function closestPointOnBoundary(bIndex, px, py) {
   return best;
 }
 
+/** Offset polygon edges inward by normalized distance d (assumes positive orientation). */
+export function insetPoly(poly, d) {
+  const n = poly.length;
+  if (n < 3) return poly;
+  const lines = [];
+  for (let i = 0; i < n; i++) {
+    const a = poly[i], b = poly[(i + 1) % n];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    lines.push({ px: a.x + nx * d, py: a.y + ny * d, dx: dx / len, dy: dy / len });
+  }
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const l1 = lines[(i - 1 + n) % n], l2 = lines[i];
+    const det = l1.dx * l2.dy - l1.dy * l2.dx;
+    if (Math.abs(det) < 1e-5) { out.push({ x: l2.px, y: l2.py }); continue; }
+    const t = ((l2.px - l1.px) * l2.dy - (l2.py - l1.py) * l2.dx) / det;
+    out.push({ x: l1.px + l1.dx * t, y: l1.py + l1.dy * t });
+  }
+  return out;
+}
+
 /** Find a safe interior point inside poly (centroid if inside, else midpoint of a valid inward ray). */
 export function interiorPoint(poly) {
   const c = polygonCentroid(poly);

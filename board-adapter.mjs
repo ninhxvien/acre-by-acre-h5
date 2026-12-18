@@ -1,35 +1,56 @@
 /**
- * Acre by Acre — 60/120 FPS Board Adapter (120 Hz fixed-timestep sim + rich VFX triggers).
+ * Acre by Acre — 60/120 FPS Board Adapter matched to the reference video.
+ * Handles: 120 Hz fixed-timestep simulation, Daily 3-field sequence + diagonal field transition,
+ * animated progress %, combo praise texts, trapped ghost outlines, hit overlay VFX, win celebration.
  */
-import { GAME_CONFIG } from './config.mjs';
 import { createAcreSim } from './core/acre-sim.mjs';
+import { getPaletteForLevel, PALETTES } from './core/palettes.mjs';
 import { polygonCentroid } from './core/polygon.mjs';
 import { renderAcreFrame } from './core/neon-render.mjs';
 
-const TAU = Math.PI * 2;
 const FIXED_DT = 1 / 120;
-const CONFETTI_INKS = [
-  ['#58d96e', '#22a644'], ['#48d2f0', '#188ec2'], ['#ebd14c', '#c99312'],
-  ['#ea4c9c', '#a81d66'], ['#b67ef2', '#7032c4'], ['#eb8442', '#bd4716'], ['#ffffff', '#d8e8ff'],
-];
+
+function praiseWord(gainedRatio) {
+  if (gainedRatio >= 0.30) return 'ULTRA!';
+  if (gainedRatio >= 0.20) return 'HUGE!';
+  if (gainedRatio >= 0.12) return 'GREAT!';
+  if (gainedRatio >= 0.07) return 'NICE!';
+  return '';
+}
 
 export function createBoardAdapter({
-  playEl, stageEl, boardCanvas, overlayCanvas, audio, onStateChange, onWinReady, onFull,
+  playEl, stageEl, boardCanvas, overlayCanvas, audio,
+  onStateChange, onWinReady, onFull,
 }) {
-  let w = 390, h = 480, ovW = 390, ovH = 740;
+  let w = 390, h = 480, ovW = 390, ovH = 720, ovOffX = 0, ovOffY = 0;
   let bg = null, ov = null;
   let fieldBox = { x: 20, y: 20, size: 350 };
-  let sim = null;
-  let currentEntry = { level: 1, label: 'Level 1', modeType: 'levels' };
-  let palette = GAME_CONFIG.neonPalettes[0];
-  let mode = 'idle';
-  let paused = false;
-  let eyeCare = true;
-  let acc = 0, finishAge = 0, winNotified = false, shakeMag = 0, damageFlash = 0, animTime = 0;
-  let lastNow = performance.now(), frameStart = null, frameCount = 0, fps = 0, rafId = 0;
-  let destroyed = false, activePointerId = null, trailTimer = 0, tipSparkTimer = 0;
 
-  const sparks = [], sweeps = [], rings = [], callouts = [], playerTrail = [], confetti = [];
+  let entry = { level: 1, label: 'Level 1', modeType: 'levels', spec: null, fields: null };
+  let fields = [];
+  let fieldIndex = 0;
+  let sim = null;
+  let palette = PALETTES.blue;
+  let mode = 'idle'; // 'idle' | 'live' | 'won' | 'full' | 'transition'
+  let paused = false;
+  let acc = 0, animTime = 0, lastNow = performance.now();
+  let frameStart = null, frameCount = 0, fps = 0, rafId = 0, destroyed = false;
+  let activePointerId = null, trailTimer = 0;
+
+  let displayPct = 0;
+  let targetPct = 0;
+  let pendingTransitionTimer = -1;
+  let transition = null;
+  let winFx = null;
+  let winDoneTimer = -1;
+  let winReadyFired = false;
+
+  let comboTexts = [];
+  let ghosts = [];
+  let cutFlashes = [];
+  let hitFx = null;
+  let reviveFx = null;
+  let playerTrail = [];
 
   function setupCtx(canvas, cw, ch) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -46,9 +67,10 @@ export function createBoardAdapter({
     h = Math.max(120, stageEl.clientHeight);
     ovW = Math.max(120, playEl.clientWidth);
     ovH = Math.max(120, playEl.clientHeight);
-    const pad = Math.max(14, Math.min(w, h) * 0.055);
-    const size = Math.max(100, Math.min(w - pad * 2, h - pad * 2));
-    fieldBox = { x: (w - size) * 0.5, y: (h - size) * 0.5, size };
+    ovOffX = stageEl.offsetLeft || 0;
+    ovOffY = stageEl.offsetTop || 0;
+    const side = Math.max(100, Math.min(w * 0.97, h * 0.98));
+    fieldBox = { x: (w - side) * 0.5, y: (h - side) * 0.5, size: side };
     bg = setupCtx(boardCanvas, w, h);
     ov = setupCtx(overlayCanvas, ovW, ovH);
   }
@@ -56,49 +78,107 @@ export function createBoardAdapter({
   const toX = nx => fieldBox.x + nx * fieldBox.size;
   const toY = ny => fieldBox.y + ny * fieldBox.size;
 
-  function spawnSparks(nx, ny, color, count = 18, maxSpd = 190) {
-    const sx = toX(nx), sy = toY(ny);
-    for (let i = 0; i < count; i++) {
-      const ang = (TAU * i) / count + Math.random() * 0.45;
-      const spd = 45 + Math.random() * maxSpd;
-      sparks.push({ x: sx, y: sy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0.28 + Math.random() * 0.25, age: 0, r: 2.0 + Math.random() * 2.6, color });
-    }
+  function currentFieldSpec() {
+    return fields[fieldIndex] || entry.spec || { shape: 's001', scale: 0.85, enemies: [] };
   }
 
-  function spawnRing(nx, ny, color, { r0 = 6, r1 = 56, lw = 3.5, life = 0.42, alpha = 0.85 } = {}) {
-    rings.push({ x: toX(nx), y: toY(ny), color, r0, r1, lw, life, age: 0, alpha });
+  function buildSimForField(idx) {
+    const spec = fields[idx] || entry.spec;
+    const levelSpec = entry.modeType === 'daily'
+      ? spec
+      : { ...spec, scale: Math.min(1.08, (spec.scale ?? 0.85) * 1.12) };
+    return createAcreSim({
+      levelNumber: entry.level || idx + 1,
+      levelSpec,
+      shapes: entry.shapes,
+    });
   }
 
-  function spawnWinConfetti() {
-    confetti.length = 0;
-    for (let i = 0; i < 130; i++) {
-      const fromLeft = i % 2 === 0;
-      const pair = CONFETTI_INKS[i % CONFETTI_INKS.length];
-      confetti.push({
-        x: i < 82 ? ovW * (0.28 + Math.random() * 0.44) : (fromLeft ? 16 : ovW - 16),
-        y: i < 82 ? ovH * 0.62 : ovH * (0.42 + Math.random() * 0.25),
-        at: animTime + Math.random() * 0.16,
-        life: 1.4 + Math.random() * 0.65,
-        dx: i < 82 ? (Math.random() - 0.5) * 480 : (fromLeft ? 1 : -1) * (220 + Math.random() * 340),
-        dy: -(480 + Math.random() * 620),
-        c: pair[0], fold: pair[1], r: 4.5 + Math.random() * 4.5, spin: 8 + Math.random() * 13, a: Math.random() * TAU,
-      });
-    }
+  function emitState() { onStateChange?.(getSnapshot()); }
+
+  function makeLinkLine() {
+    if (entry.modeType !== 'daily') return null;
+    const bright = mode === 'won' && !winFx;
+    if (fieldIndex === 0) return { x1: 1.14, y1: -0.04, x2: 0.624, y2: 0.268, bright };
+    if (fieldIndex === 1) return { x1: -0.12, y1: -0.04, x2: 0.19, y2: 0.33, bright };
+    return { x1: -0.12, y1: -0.04, x2: 0.14, y2: 0.24, bright };
   }
 
-  const emitState = () => onStateChange?.(getSnapshot());
-
-  function loadLevel(entry) {
-    currentEntry = entry;
-    sim = createAcreSim({ levelNumber: entry.level, levelSpec: entry.spec, shapes: entry.shapes });
-    const snap = sim.getSnapshot();
-    const palList = GAME_CONFIG.neonPalettes;
-    palette = snap.difficulty === 'NIGHTMARE'
-      ? palList[palList.length - 1]
-      : palList[(Math.max(1, entry.level) - 1) % palList.length];
-    mode = 'live'; acc = 0; finishAge = 0; winNotified = false; shakeMag = 0; damageFlash = 0; activePointerId = null;
-    sparks.length = 0; sweeps.length = 0; rings.length = 0; callouts.length = 0; playerTrail.length = 0; confetti.length = 0;
+  function loadLevel(nextEntry) {
+    entry = nextEntry;
+    fields = entry.modeType === 'daily' && Array.isArray(entry.fields) ? entry.fields : [entry.spec];
+    fieldIndex = 0;
+    sim = buildSimForField(0);
+    palette = PALETTES[fields[0]?.palette] || getPaletteForLevel(entry.level, entry, fields);
+    mode = 'live';
+    acc = 0; displayPct = 0; targetPct = 0;
+    pendingTransitionTimer = -1; transition = null; winFx = null; winDoneTimer = -1; winReadyFired = false;
+    comboTexts = []; ghosts = []; cutFlashes = []; hitFx = null; reviveFx = null; playerTrail = [];
+    activePointerId = null;
     resize();
+    emitState();
+  }
+
+  function addGhosts(list) {
+    if (!Array.isArray(list)) return;
+    for (const g of list) ghosts.push({ ...g, age: 0, life: 1.7 });
+  }
+
+  function startFieldTransition() {
+    if (!sim || fieldIndex >= fields.length - 1) return;
+    const nextIdx = fieldIndex + 1;
+    const nextSim = buildSimForField(nextIdx);
+    const nextSnap = nextSim.getSnapshot();
+    const nextPalette = PALETTES[fields[nextIdx].palette] || palette;
+    const oldAnchor = nextIdx === 1 ? { x: 0.624, y: 0.268 } : { x: 0.18, y: 0.74 };
+    const newAnchor = nextIdx === 1 ? { x: 0.18, y: 0.74 } : { x: 0.16, y: 0.30 };
+    transition = {
+      t: 0, dur: 1.35,
+      oldSnap: sim.getSnapshot(),
+      oldPalette: palette,
+      nextSim, nextSnap, nextPalette, nextIdx,
+      oldAnchor, newAnchor,
+      confetti: [],
+    };
+    mode = 'transition';
+    hitFx = null; comboTexts = []; cutFlashes = [];
+    audio?.playSfx('beam');
+    emitState();
+  }
+
+  function finishFieldTransition() {
+    if (!transition) return;
+    const tr = transition;
+    fieldIndex = tr.nextIdx;
+    sim = tr.nextSim;
+    palette = tr.nextPalette;
+    transition = null;
+    mode = 'live';
+    displayPct = 0; targetPct = 0;
+    playerTrail = []; hitFx = null; reviveFx = null; winFx = null; comboTexts = []; cutFlashes = []; ghosts = [];
+    pendingTransitionTimer = -1; winDoneTimer = -1; winReadyFired = false;
+    audio?.playSfx('uiClick');
+    emitState();
+  }
+
+  function triggerWin(isWinFinal) {
+    const snap = sim.getSnapshot();
+    displayPct = 100; targetPct = 100;
+    if (entry.modeType === 'daily' && fieldIndex < fields.length - 1) {
+      mode = 'won';
+      pendingTransitionTimer = 0.75;
+      audio?.playSfx('win');
+      emitState();
+      return;
+    }
+    mode = 'won';
+    winFx = {
+      text: entry.modeType === 'daily' ? 'DAILY CLEAR!' : 'LEVEL CLEAR!',
+      age: 0, dur: entry.modeType === 'daily' ? 2.0 : 1.7, confetti: [],
+    };
+    winDoneTimer = winFx.dur + 0.25;
+    winReadyFired = false;
+    audio?.playSfx('win');
     emitState();
   }
 
@@ -109,44 +189,54 @@ export function createBoardAdapter({
     for (const e of evs) {
       changed = true;
       if (e.type === 'beamLaunch') {
-        spawnRing(e.x, e.y, '#64dbf2', { r0: 4, r1: 28, lw: 2.6, life: 0.26, alpha: 0.75 });
         audio?.playSfx('beam');
       } else if (e.type === 'split') {
-        sweeps.push({ poly: e.poly, age: 0, life: 0.62 });
-        const snap = sim.getSnapshot();
-        const gainedPct = Math.max(1, Math.round((e.claimedArea / Math.max(1e-5, snap.initialArea)) * 100));
+        const snapNow = sim.getSnapshot();
         const ctr = polygonCentroid(e.poly);
-        spawnSparks(ctr.x, ctr.y, palette.stops[0], 14, 130);
-        spawnRing(ctr.x, ctr.y, palette.stops[0], { r0: 10, r1: 68, lw: 2.8, life: 0.44, alpha: 0.72 });
-        callouts.push({
-          x: toX(ctr.x), y: toY(ctr.y),
-          text: gainedPct >= 25 ? `BIG CUT +${gainedPct}%` : `+${gainedPct}%`,
-          color: gainedPct >= 25 ? '#ffe36e' : '#8ef2ff',
-          age: 0, life: 0.85,
-        });
+        cutFlashes.push({ ax: e.cutOrigin.x, ay: e.cutOrigin.y, bx: e.cutEnd.x, by: e.cutEnd.y, age: 0, life: 0.32 });
+        const word = praiseWord(e.gainedRatio);
+        if (word || e.combo >= 2) {
+          comboTexts.push({ x: ctr.x, y: ctr.y, word, combo: e.combo, age: 0, life: 1.45 });
+        }
+        addGhosts(e.trapped);
         audio?.playSfx('split', { pct: Math.round(e.capturedRatio * 100) });
+        targetPct = snapNow.phase === 'win' ? 100 : Math.round(e.capturedRatio * 100);
+      } else if (e.type === 'trapped') {
+        addGhosts(e.list);
       } else if (e.type === 'hit') {
-        shakeMag = 10; damageFlash = 1.0;
-        spawnSparks(e.x, e.y, '#ff4d7d', 28, 220);
-        spawnRing(e.x, e.y, '#ff4d7d', { r0: 6, r1: 76, lw: 4, life: 0.45, alpha: 0.9 });
+        const bubbles = Array.from({ length: 7 }, (_, i) => {
+          const ang = (Math.PI * 2 * i) / 7 + (i % 2) * 0.35;
+          const dist = 0.07 + (i % 3) * 0.05 + (i * 0.017);
+          return { ang, dist, r: 4.5 + (i % 3) * 2.2, color: i % 3 === 0 ? '#a8d8ff' : i % 3 === 1 ? '#8a86ff' : '#9ecbff' };
+        });
+        hitFx = { x: e.enemyX ?? e.x, y: e.enemyY ?? e.y, age: 0, bubbles };
+        comboTexts = [];
         audio?.playSfx('hit');
-      } else if (e.type === 'shieldBlock') {
-        shakeMag = 4;
-        spawnSparks(e.x, e.y, '#c678ff', 22, 180);
-        spawnRing(e.x, e.y, '#c678ff', { r0: 8, r1: 64, lw: 3.5, life: 0.4, alpha: 0.88 });
-        callouts.push({ x: toX(e.x), y: toY(e.y), text: 'SHIELDED!', color: '#dfc0ff', age: 0, life: 0.8 });
-        audio?.playSfx('shield');
-      } else if (e.type === 'booster') {
-        const p = sim.getSnapshot().player;
-        spawnRing(p.x, p.y, e.kind === 'slowmo' ? '#48d2f0' : '#c678ff', { r0: 10, r1: 84, lw: 3, life: 0.48, alpha: 0.8 });
-        audio?.playSfx('booster');
+      } else if (e.type === 'revive') {
+        const parts = Array.from({ length: 14 }, (_, i) => {
+          const ang = (Math.PI * 2 * i) / 14 + (i % 3) * 0.22;
+          return {
+            kind: i % 2 === 0 ? 'tri' : 'ring',
+            ang,
+            dist: 0.08 + (i % 4) * 0.065,
+            r: 3.2 + (i % 3) * 1.6,
+            x: 0.5 + (i % 3 - 1) * 0.08,
+            y: 0.5 + (i % 2) * 0.05,
+            color: i % 3 === 0 ? '#ff7ad1' : (i % 3 === 1 ? '#5ef2ff' : '#9fe8ff'),
+            delay: (i % 5) * 0.035,
+          };
+        });
+        reviveFx = { age: 0, dur: 1.55, parts };
+        audio?.playSfx('rescue');
       } else if (e.type === 'win') {
-        mode = 'won'; finishAge = 0; winNotified = false;
-        spawnRing(0.5, 0.5, palette.stops[0], { r0: 14, r1: fieldBox.size * 0.62, lw: 4.5, life: 0.65, alpha: 0.85 });
-        spawnWinConfetti();
-        audio?.playSfx('win');
+        triggerWin(true);
+        continue;
       } else if (e.type === 'lose') {
-        mode = 'full'; audio?.playSfx('fail'); emitState(); onFull?.(getSnapshot()); return;
+        mode = 'full';
+        audio?.playSfx('fail');
+        emitState();
+        onFull?.(getSnapshot());
+        return;
       }
     }
     if (changed) emitState();
@@ -168,7 +258,10 @@ export function createBoardAdapter({
   }
   function onKeyDown(e) {
     if (e.code === 'Space' && !e.repeat && !paused && mode === 'live' && sim) {
-      e.preventDefault(); audio?.unlock(); sim.press(); handleSimEvents();
+      e.preventDefault();
+      audio?.unlock();
+      sim.press();
+      handleSimEvents();
     }
   }
   function onKeyUp(e) { if (e.code === 'Space' && sim) sim.release(); }
@@ -179,6 +272,24 @@ export function createBoardAdapter({
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
 
+  function stepVfx(dt) {
+    animTime += dt;
+    for (const list of [comboTexts, ghosts, cutFlashes]) {
+      for (let i = list.length - 1; i >= 0; i--) {
+        list[i].age += dt;
+        if (list[i].age >= list[i].life) list.splice(i, 1);
+      }
+    }
+    if (hitFx) {
+      hitFx.age += dt;
+      if (hitFx.age > 1.35) hitFx = null;
+    }
+    if (reviveFx) {
+      reviveFx.age += dt;
+      if (reviveFx.age > reviveFx.dur) reviveFx = null;
+    }
+  }
+
   function loop(now) {
     if (destroyed) return;
     rafId = requestAnimationFrame(loop);
@@ -187,92 +298,135 @@ export function createBoardAdapter({
     frameCount++;
     if (now - frameStart >= 500) {
       fps = Math.round((frameCount * 1000) / (now - frameStart));
-      frameCount = 0; frameStart = now; emitState();
+      frameCount = 0; frameStart = now;
+      emitState();
     }
 
     const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
-    lastNow = now; animTime += dt;
-    if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 28);
-    if (damageFlash > 0) damageFlash = Math.max(0, damageFlash - dt * 2.4);
+    lastNow = now;
+    stepVfx(dt);
 
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const s = sparks[i]; s.age += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.93; s.vy *= 0.93;
-      if (s.age >= s.life) sparks.splice(i, 1);
-    }
-    for (const list of [sweeps, rings, callouts]) {
-      for (let i = list.length - 1; i >= 0; i--) {
-        list[i].age += dt;
-        if (list[i].age >= list[i].life) list.splice(i, 1);
-      }
-    }
-
-    if (mode === 'live' && sim) {
+    if (transition) {
+      transition.t += dt / transition.dur;
+      if (transition.t >= 1) finishFieldTransition();
+    } else if (mode === 'live' && sim) {
       acc += dt;
       let steps = 0;
       while (acc >= FIXED_DT && steps++ < 8 && mode === 'live') {
-        sim.step(FIXED_DT); handleSimEvents(); acc -= FIXED_DT;
+        sim.step(FIXED_DT);
+        handleSimEvents();
+        acc -= FIXED_DT;
       }
-      const snapNow = sim.getSnapshot();
-      trailTimer += dt;
-      if (trailTimer >= 0.025) {
-        trailTimer = 0;
-        playerTrail.push({ x: snapNow.player.x, y: snapNow.player.y });
-        if (playerTrail.length > 10) playerTrail.shift();
-      }
-      if (snapNow.beam?.seg && snapNow.beam.state === 'extend') {
-        tipSparkTimer += dt;
-        if (tipSparkTimer >= 0.045) {
-          tipSparkTimer = 0;
-          spawnSparks(snapNow.beam.seg.bx, snapNow.beam.seg.by, '#7ce8ff', 2, 55);
+      if (mode === 'live' && sim) {
+        const snapNow = sim.getSnapshot();
+        // player trail
+        trailTimer += dt;
+        if (trailTimer >= 0.028) {
+          trailTimer = 0;
+          playerTrail.push({ x: snapNow.player.x, y: snapNow.player.y });
+          if (playerTrail.length > 9) playerTrail.shift();
+        }
+        // animated progress count-up
+        if (Math.abs(targetPct - displayPct) > 0.05) {
+          displayPct += (targetPct - displayPct) * Math.min(1, dt * 8.5);
+          if (Math.abs(targetPct - displayPct) <= 0.35) displayPct = targetPct;
+          emitState();
         }
       }
     } else if (mode === 'won') {
-      finishAge += dt;
-      if (!winNotified && finishAge >= GAME_CONFIG.celebrationWaitSec) {
-        winNotified = true; onWinReady?.(getSnapshot());
+      if (winFx) {
+        winFx.age += dt;
+        if (winDoneTimer >= 0) {
+          winDoneTimer -= dt;
+          if (winDoneTimer <= 0 && !winReadyFired) {
+            winReadyFired = true;
+            onWinReady?.(getSnapshot());
+          }
+        }
+      } else if (pendingTransitionTimer >= 0) {
+        pendingTransitionTimer -= dt;
+        if (pendingTransitionTimer <= 0) {
+          pendingTransitionTimer = -1;
+          startFieldTransition();
+        }
       }
     }
+
     if (bg && ov && sim) {
+      const viewSnap = transition ? transition.oldSnap : (sim ? sim.getSnapshot() : null);
       renderAcreFrame({
-        bg, ov, w, h, ovW, ovH, fieldBox, palette, snap: sim.getSnapshot(),
-        sparks, sweeps, rings, callouts, playerTrail, confetti,
-        shakeMag, damageFlash, animTime, eyeCare,
+        bg, ov, w, h, ovW, ovH, fieldBox,
+        palette: transition ? transition.oldPalette : palette,
+        snap: viewSnap, animTime,
+        playerTrail, comboTexts, ghosts, cutFlashes,
+        hitFx: transition ? null : hitFx,
+        reviveFx: transition ? null : reviveFx,
+        winFx: transition ? null : winFx,
+        transition: transition ? { t: transition.t, oldSnap: transition.oldSnap, nextSnap: transition.nextSnap, nextPalette: transition.nextPalette, oldAnchor: transition.oldAnchor, newAnchor: transition.newAnchor, confetti: transition.confetti } : null,
+        dailyLink: transition ? null : makeLinkLine(),
+        stageOffX: ovOffX, stageOffY: ovOffY,
       });
     }
   }
   rafId = requestAnimationFrame(loop);
 
+  function getLitNodes(phase) {
+    if (entry.modeType !== 'daily') return 1;
+    let lit = 1;
+    if (fieldIndex >= 1 || (fieldIndex === 0 && mode === 'won')) lit = 2;
+    if (fieldIndex >= 2) lit = 3;
+    return Math.min(3, lit);
+  }
+
   function getSnapshot() {
     const s = sim ? sim.getSnapshot() : null;
+    const phase = mode === 'transition' ? 'transition' : (mode === 'won' ? 'win' : (s?.phase || 'patrol'));
     return {
-      level: currentEntry.level, label: currentEntry.label || `Level ${currentEntry.level}`,
-      modeType: currentEntry.modeType || 'levels', mode,
-      moves: s?.moves || 0, hearts: s?.hearts ?? 3, maxHearts: s?.maxHearts ?? 3,
-      capturedPercent: s?.capturedPercent ?? 0, remainingArea: s?.remainingArea ?? 1,
-      difficulty: s?.difficulty || '', slowMoLeft: s?.slowMoLeft || 0,
-      shieldActive: Boolean(s?.shieldActive), freeRescueLeft: s?.freeReviveLeft ?? true,
-      winReason: s?.winReason || '', fps,
+      level: entry.level,
+      label: entry.label || `Level ${entry.level}`,
+      modeType: entry.modeType || 'levels',
+      fieldIndex,
+      totalFields: fields.length,
+      phase,
+      mode,
+      hearts: s?.hearts ?? 3,
+      maxHearts: s?.maxHearts ?? 3,
+      combo: s?.combo || 0,
+      progressPct: Math.round(displayPct),
+      targetPct,
+      showProgress: mode !== 'transition',
+      comboLit: getLitNodes(phase),
+      paletteId: (transition ? transition.oldPalette : palette).id,
+      fps,
     };
   }
 
   return {
     loadLevel, resize,
-    setEyeCare(flag) { eyeCare = Boolean(flag); },
+    forceWin() { if (!sim || mode !== 'live') return false; const ok = sim.forceWin(); if (ok) handleSimEvents(); return ok; },
+    forceLose() { if (!sim || mode !== 'live') return false; const ok = sim.forceLose(); if (ok) handleSimEvents(); return ok; },
+    debugPress() { if (!sim || mode !== 'live' || paused) return false; const ok = sim.press(); handleSimEvents(); return ok; },
+    debugRelease() { sim?.release(); },
     setPaused(flag) {
       paused = Boolean(flag);
       if (paused) { activePointerId = null; sim?.release(); }
-      lastNow = performance.now(); frameStart = null; frameCount = 0;
+      lastNow = performance.now();
+      frameStart = null; frameCount = 0;
     },
-    activateSlowMo() { if (!sim || mode !== 'live') return false; const ok = sim.activateSlowMo(); if (ok) handleSimEvents(); return ok; },
-    activateShield() { if (!sim || mode !== 'live') return false; const ok = sim.activateShield(); if (ok) handleSimEvents(); return ok; },
-    rescue({ free = true } = {}) {
+    revive() {
       if (!sim || mode !== 'full') return false;
-      const ok = sim.revive({ free }); if (!ok) return false;
-      mode = 'live'; audio?.playSfx('rescue'); emitState(); return true;
+      const ok = sim.revive();
+      if (!ok) return false;
+      mode = 'live';
+      hitFx = null;
+      handleSimEvents();
+      emitState();
+      return true;
     },
     getSnapshot,
     destroy() {
-      destroyed = true; cancelAnimationFrame(rafId);
+      destroyed = true;
+      cancelAnimationFrame(rafId);
       boardCanvas.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);

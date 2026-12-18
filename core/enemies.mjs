@@ -48,7 +48,12 @@ export function createEnemy(spec, idx, poly) {
     pathSeg: 0,
     pathT: 0,
     pathDir: 1,
-    trail: [{ x, y }, { x, y }, { x, y }, { x, y }],
+    trail: kind === 'snake'
+      ? Array.from({ length: 5 }, (_, k) => ({
+          x: x - Math.cos(angle) * 0.046 * k,
+          y: y - Math.sin(angle) * 0.046 * k,
+        }))
+      : [{ x, y }, { x, y }, { x, y }, { x, y }],
     trailTimer: 0,
     phaseTime: idx * 0.7,
     visible: true,
@@ -163,7 +168,8 @@ export function stepEnemiesAndProjectiles({ enemies, projectiles, poly, bIndex, 
     } else if (e.kind === 'snake') {
       bounceInPoly(e, dt, poly, bIndex);
       e.trailTimer += dt;
-      if (e.trailTimer >= 0.055) {
+      const trailSpacing = e.trailTimer >= 0.095;
+      if (trailSpacing) {
         e.trailTimer = 0;
         e.trail.unshift({ x: e.x, y: e.y });
         if (e.trail.length > 5) e.trail.pop();

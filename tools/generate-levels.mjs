@@ -140,7 +140,11 @@ function generate100Shapes() {
   add(nextId(), 'Neon Square', regularPoly(4, Math.PI / 4));
   add(nextId(), 'Wide Arena', regularPoly(4, Math.PI / 4, 1.15, 0.72));
   add(nextId(), 'Prism Triangle', regularPoly(3, -Math.PI / 2));
-  add(nextId(), 'Hex Vault', regularPoly(6, 0));
+  // Hex vault: rotate vertex order so edge 0 is the flat TOP edge (left -> right),
+  // matching the video's Level 21 where the orb patrols the top edge first.
+  const hexPts = regularPoly(6, 0);
+  const hexTopFirst = [hexPts[4], hexPts[5], hexPts[0], hexPts[1], hexPts[2], hexPts[3]];
+  add(nextId(), 'Hex Vault', hexTopFirst);
   add(nextId(), 'Pentagon Core', regularPoly(5, -Math.PI / 2));
   add(nextId(), 'Diamond Gate', [[0, -1], [0.86, 0], [0, 1], [-0.86, 0]]);
   add(nextId(), 'L-Sector', [[-0.85, -0.88], [-0.08, -0.88], [-0.08, 0.08], [0.88, 0.08], [0.88, 0.88], [-0.85, 0.88]]);
@@ -187,6 +191,36 @@ function generate100Shapes() {
     }
     add(nextId(), name, raw);
   }
+
+  // Video-faithful Daily Challenge shapes (d001 Stair Field, d002 Bite Circle, d003 Stadium)
+  const dStairs = [
+    [55, 342], [220, 342], [220, 468], [378, 468], [378, 592], [540, 592],
+    [540, 930], [372, 930], [372, 800], [212, 800], [212, 692], [55, 692],
+  ];
+  add('d001', 'Stair Field', dStairs);
+
+  const biteCircle = [];
+  const bcx = 296, bcy = 636, brx = 252, bry = 302;
+  // Elliptical cookie; top-right sector scalloped inward like a bitten cookie
+  const biteRadii = { '-60': 0.82, '-45': 0.66, '-30': 0.74, '-15': 0.60, '0': 0.80 };
+  for (let deg = -90; deg <= 255; deg += 15) {
+    const a = (deg * Math.PI) / 180;
+    const rMul = biteRadii[String(deg)] ?? 1.0;
+    biteCircle.push([bcx + Math.cos(a) * brx * rMul, bcy + Math.sin(a) * bry * rMul]);
+  }
+  add('d002', 'Bite Cookie', biteCircle);
+
+  const stadium = [];
+  const scx = 296, scy = 660, sw = 410, sh = 350, sr = 118;
+  const hw = sw / 2 - sr, hh = sh / 2 - sr;
+  const corners = [[scx + hw, scy - hh, -Math.PI / 2], [scx + hw, scy + hh, 0], [scx - hw, scy + hh, Math.PI / 2], [scx - hw, scy - hh, Math.PI]];
+  for (const [cx, cy, a0] of corners) {
+    for (let k = 0; k <= 5; k++) {
+      const a = a0 + (Math.PI / 2) * (k / 5);
+      stadium.push([cx + Math.cos(a) * sr, cy + Math.sin(a) * sr]);
+    }
+  }
+  add('d003', 'Twin Stadium', stadium);
 
   return { shapes, shapeMeta };
 }
@@ -313,6 +347,21 @@ function main() {
     if (rotation !== 0) spec.rotation = rotation;
     levels.push(spec);
   }
+
+  // Level 21 (video reference): regular hexagon with 5 slow spiky drifters + gold palette
+  levels[20] = {
+    shape: 'n004',
+    name: 'Hex Vault',
+    scale: 0.84,
+    startS: 0.10,
+    enemies: [
+      { kind: 'spiky', x: 0.5, y: 0.5, angle: 0.2, speedRatio: 0.045 },
+      { kind: 'spiky', x: 0.33, y: 0.35, angle: 1.4, speedRatio: 0.045 },
+      { kind: 'spiky', x: 0.67, y: 0.35, angle: 2.6, speedRatio: 0.045 },
+      { kind: 'spiky', x: 0.33, y: 0.65, angle: 3.7, speedRatio: 0.045 },
+      { kind: 'spiky', x: 0.67, y: 0.65, angle: 4.9, speedRatio: 0.045 },
+    ],
+  };
 
   // Generate 100 extra Daily/Endless pool configurations using varied rotations & harder combos
   const pool = [];

@@ -64,7 +64,7 @@ export function newPlayer(now = Date.now()) {
     lastDailyKey: '',
     dailyStreak: 0,
     lastFreeCoinAt: 0,
-    settings: { sound: true, music: true, vibration: true, eyeCare: true, showFps: false },
+    settings: { sound: true, music: true, vibration: true, eyeCare: true, noAds: false, showFps: false },
     progress: newProgress(),
     updatedAt: Number.isFinite(now) ? now : Date.now(),
   };
@@ -96,6 +96,7 @@ export function sanitizePlayer(input, now = Date.now()) {
       music: typeof raw.settings.music === 'boolean' ? raw.settings.music : true,
       vibration: typeof raw.settings.vibration === 'boolean' ? raw.settings.vibration : true,
       eyeCare: typeof raw.settings.eyeCare === 'boolean' ? raw.settings.eyeCare : true,
+      noAds: typeof raw.settings.noAds === 'boolean' ? raw.settings.noAds : false,
       showFps: typeof raw.settings.showFps === 'boolean' ? raw.settings.showFps : false,
     };
   }
