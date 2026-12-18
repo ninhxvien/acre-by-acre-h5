@@ -1,17 +1,16 @@
 /**
- * Quarantine Cut — portal platform adapter.
+ * Quarantine Cut — CrazyGames SDK v3 adapter (ad-free build).
  *
- * Runs in three modes with the same codebase:
- *  - 'cg'    Real CrazyGames SDK v3 on *.crazygames.com / *.crazygames.dev origins.
- *  - 'mock'  Local CrazyGames simulator: add ?cg=1 on any non-CG host (no network needed).
- *            Extra QA params: &muteAudio=true, &ad=finish|error|cooldown, &mobile=0, &home=1.
- *  - 'web'   Everywhere else (GitHub Pages, plain preview): safe no-ops.
+ * SDK loading:
+ *  - index.html loads https://sdk.crazygames.com/crazygames-sdk-v3.js in <head> before game code.
+ *  - This module awaits SDK.init() on CrazyGames origins (*.crazygames.com / *.crazygames.dev);
+ *    if the head script failed it retries by injecting the script once.
+ *  - Local QA simulator: add ?cg=1 on any non-CG host (no network, replaces window.CrazyGames with a mock).
+ *    Extra QA params: &muteAudio=true, &mobile=0, &home=1.
+ *  - Everywhere else (GitHub Pages, plain preview): 'web' mode with safe no-ops.
  *
- * CrazyGames Full Launch requirements covered:
- *  - SDK.init() awaited before use; loadingStart/loadingStop; gameplayStart/gameplayStop; happytime
- *  - Mute setting: SDK.game.settings.muteAudio + addSettingsChangeListener
- *  - Video ads only via SDK.ad.requestAd('midgame'|'rewarded', { adStarted, adFinished, adError })
- *  - Cloud save via SDK.data (falls back to localStorage)
+ * No advertising is integrated anywhere in this build (no banner, no midgame, no rewarded video):
+ * only SDK lifecycle events, the CrazyGames mute setting, system info and cloud save are used.
  */
 
 const CG_HOST_RE = /(^|\.)crazygames\.(com|dev)$/i;
@@ -33,7 +32,7 @@ export function createPlatform({ win = typeof window !== 'undefined' ? window : 
   let ready = false;
   let muted = false;
   let sysInfo = null;
-  let adBusy = false;
+  let injected = false;
   const muteListeners = new Set();
 
   function sdkObj() {
@@ -64,13 +63,13 @@ export function createPlatform({ win = typeof window !== 'undefined' ? window : 
     const state = { muteAudio: query.get('muteAudio') === 'true' };
     const mockGame = {
       settings: state,
-      addSettingsChangeListener(fn) { mockSdk.game.__listeners.push(fn); },
-      removeSettingsChangeListener(fn) {
-        const i = mockSdk.game.__listeners.indexOf(fn);
-        if (i >= 0) mockSdk.game.__listeners.splice(i, 1);
-      },
       __listeners: [],
-      __setMute(v) { state.muteAudio = Boolean(v); mockSdk.game.__listeners.forEach(fn => fn({ muteAudio: state.muteAudio })); },
+      addSettingsChangeListener(fn) { mockGame.__listeners.push(fn); },
+      removeSettingsChangeListener(fn) {
+        const i = mockGame.__listeners.indexOf(fn);
+        if (i >= 0) mockGame.__listeners.splice(i, 1);
+      },
+      __setMute(v) { state.muteAudio = Boolean(v); mockGame.__listeners.forEach(fn => fn({ muteAudio: state.muteAudio })); },
       loadingStart: () => calls.push('loadingStart'),
       loadingStop: () => calls.push('loadingStop'),
       gameplayStart: () => calls.push('gameplayStart'),
@@ -78,35 +77,23 @@ export function createPlatform({ win = typeof window !== 'undefined' ? window : 
       happytime: () => calls.push('happytime'),
       getSystemInfo: async () => ({ device: { type: query.get('mobile') === '0' ? 'desktop' : 'mobile' } }),
     };
-    const mockSdk = {
+    return {
       init: async () => { calls.push('init'); },
       game: mockGame,
-      ad: {
-        requestAd(type, cb) {
-          calls.push('ad:' + type);
-          const mode = query.get('ad') || 'finish';
-          setTimeout(() => {
-            if (mode === 'error') { cb?.adError?.({ code: 'unfilled' }); return; }
-            if (mode === 'cooldown') { cb?.adError?.({ code: 'adCooldown' }); return; }
-            if (mode === 'disabled') { cb?.adError?.({ code: 'adsDisabled' }); return; }
-            cb?.adStarted?.();
-            setTimeout(() => cb?.adFinished?.(), 30);
-          }, 20);
-        },
-      },
       data: {
         async getItem(k) { try { return win.localStorage.getItem('cg:' + k); } catch { return null; } },
         async setItem(k, v) { try { win.localStorage.setItem('cg:' + k, String(v)); } catch {} },
       },
       __calls: calls,
     };
-    return mockSdk;
   }
 
   function loadSdkScript(timeoutMs = 4000) {
     return new Promise(resolve => {
       if (!win?.document) { resolve(false); return; }
       if (win.CrazyGames?.SDK) { resolve(true); return; }
+      if (injected) { resolve(false); return; }
+      injected = true;
       const s = win.document.createElement('script');
       let settled = false;
       const done = ok => { if (!settled) { settled = true; resolve(ok); } };
@@ -123,13 +110,14 @@ export function createPlatform({ win = typeof window !== 'undefined' ? window : 
     if (!wantsCG || !win) { ready = false; return { mode: 'web', cg: false, mock: false }; }
     if (mock) {
       sdk = createMockSdk();
-      win.CrazyGames = win.CrazyGames || { SDK: sdk };
+      win.CrazyGames = { SDK: sdk };
       try { await sdk.init(); } catch { ready = false; return { mode: 'web', cg: false, mock: false }; }
       ready = true;
       initMuteFromSdk();
       try { sysInfo = await sdk.game.getSystemInfo(); } catch {}
       return { mode: 'mock', cg: true, mock: true };
     }
+    // Head script normally already provides window.CrazyGames.SDK; fall back to injecting it once.
     const loaded = await loadSdkScript();
     sdk = win.CrazyGames?.SDK || null;
     if (!loaded || !sdk || typeof sdk.init !== 'function') {
@@ -153,26 +141,6 @@ export function createPlatform({ win = typeof window !== 'undefined' ? window : 
     try { return Boolean(win?.matchMedia?.('(pointer: coarse)')?.matches); } catch { return false; }
   }
 
-  function requestAd(type) {
-    return new Promise(resolve => {
-      if (!ready || adBusy) { resolve({ ok: false, error: 'adsDisabled' }); return; }
-      const ad = sdkObj()?.ad;
-      if (!ad || typeof ad.requestAd !== 'function') { resolve({ ok: false, error: 'adsDisabled' }); return; }
-      adBusy = true;
-      let settled = false;
-      const finish = res => { if (!settled) { settled = true; adBusy = false; resolve(res); } };
-      try {
-        ad.requestAd(type, {
-          adStarted: () => {},
-          adFinished: () => finish({ ok: true }),
-          adError: err => finish({ ok: false, error: String(err?.code || err || 'other') }),
-        });
-      } catch {
-        finish({ ok: false, error: 'other' });
-      }
-    });
-  }
-
   return {
     get ready() { return ready; },
     get forcedMock() { return mock; },
@@ -189,10 +157,6 @@ export function createPlatform({ win = typeof window !== 'undefined' ? window : 
     // --- mute setting ---
     isMuted: () => muted,
     onMuteChange(fn) { muteListeners.add(fn); return () => muteListeners.delete(fn); },
-    // --- video ads (Full Launch). Basic Launch returns adsDisabled from the SDK; flows must continue. ---
-    adsSupported: () => Boolean(ready && sdkObj()?.ad?.requestAd),
-    showMidgameAd: () => requestAd('midgame'),
-    showRewardedAd: () => requestAd('rewarded'),
     // --- cloud save via CrazyGames data module, localStorage fallback ---
     async cloudGet(key) {
       try {

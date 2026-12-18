@@ -10,9 +10,10 @@ Tagline: *Draw the line. Cut them off. Claim the clean zone.*
 - **Gameplay (original APK v1.0 rules):** perimeter patrol (0.31 u/s) + hold anywhere to fire inward-normal beam (0.48 u/s, 0.06s release delay, recall 0.82 u/s, edge launch clamped `[0.02, 0.98]`). `Polygon.Split`: one side with viruses → keep virus side; both/neither → claim smaller piece. **Win at captured ≥ 90% or remaining area ≤ 0.022** (remaining merged, HUD shows 100%, viruses purged).
 - **Content:** 100 campaign levels + Daily Outbreak (3 video-faithful fields: Stair Field → Bite Cookie → Twin Stadium) + Endless (unlocks at Level 51); 103 shapes incl. Daily shapes; Level 21 Hex Vault; difficulty badges HARD / VERY HARD / NIGHTMARE; combo + praise words (`HUGE!`, `ULTRA!`, `COMBO xN`); web slow zones, cannon rails, crawler worms, broken-beam hit VFX, SO CLOSE! / REVIVE!, ZONE CLEAR! / DAILY CLEAR!.
 - **CrazyGames portal layer (`platform.mjs`):**
-  - Real SDK v3 on `*.crazygames.com` / `*.crazygames.dev`; `?cg=1` local simulator (no network); plain web mode elsewhere (no-ops).
-  - `SDK.init()` awaited on the boot loader; `loadingStart/Stop`, `gameplayStart/Stop`, `happytime`; mute sync via `game.settings.muteAudio` + `addSettingsChangeListener`; ads + cloud-save helpers ready for Full Launch.
-  - 0-click landing into gameplay on CrazyGames (`?home=1` to inspect Home locally); no fake ad buttons, no NO ADS purchase, no HUD skip-AD, no external links.
+  - Real **CrazyGames HTML5 SDK v3**: `<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js">` in `<head>`, `await SDK.init()` on the boot loader, `loadingStart/Stop`, `gameplayStart/Stop`, `happytime`, mute sync via `game.settings.muteAudio` + `addSettingsChangeListener`, system info, cloud-save helpers.
+  - **Ad-free build:** no banners, no midgame ads, no rewarded video, no ad badges/skip-AD buttons, no "No Ads" purchase popup — nothing in the UI or code sells or shows ads.
+  - Local simulator `?cg=1` (no network, replaces `window.CrazyGames` with a mock); plain web mode elsewhere (no-ops).
+  - 0-click landing into gameplay on CrazyGames (`?home=1` to inspect Home locally); no external links.
 - **Mobile:** hold-anywhere touch, safe areas, short-screen compact layout, auto-pause/resume on visibility, rotate hint only on touch phones in landscape (`body.touch-device`), DPR cap 2, idle overlay skip, small favicon + apple-touch icon.
 
 ## Local Run & QA
@@ -23,9 +24,9 @@ python tools/serve.py 8196
 #   http://127.0.0.1:8196/?v=15
 # CrazyGames simulator (auto-lands in gameplay, mock SDK):
 #   http://127.0.0.1:8196/?cg=1&v=15
-#   QA params: &home=1  &muteAudio=true  &ad=finish|error|cooldown|disabled  &mobile=0
+#   QA params: &home=1  &muteAudio=true  &mobile=0
 ```
-In the mock simulator: `window.CrazyGames.SDK.__calls` lists SDK lifecycle calls (`init`, `loadingStart`, `loadingStop`, `gameplayStart`, `gameplayStop`, `happytime`, `ad:rewarded`…) and `window.CrazyGames.SDK.game.__setMute(true)` toggles CG mute. `window.__acreDebug.platformInfo()` reports `{ cg, mock, mobile, muted, gameplayOn }`.
+In the mock simulator: `window.CrazyGames.SDK.__calls` lists SDK lifecycle calls (`init`, `loadingStart`, `loadingStop`, `gameplayStart`, `gameplayStop`, `happytime`) and `window.CrazyGames.SDK.game.__setMute(true)` toggles CG mute. `window.__acreDebug.platformInfo()` reports `{ cg, mock, mobile, muted, gameplayOn }`.
 
 ## Releasing (cache busting)
 GitHub Pages / any CDN caches files ~10 min, so every deploy must bump the version in ALL places:
@@ -34,6 +35,6 @@ GitHub Pages / any CDN caches files ~10 min, so every deploy must bump the versi
 3. Every module import + levels JSON fetch (`?v=NN` in `*.mjs`, `core/*.mjs`) so fresh HTML never mixes with cached old modules.
 
 ## CrazyGames submission
-See `QUARANTINE_CUT_CRAZYGAMES_SPEC.md` for the full plan (P0 rebrand + platform shell done; next: P1 16:9 desktop layout + landing polish, P2 rewarded/midgame ads + cloud save, P3 cover/trailer/metadata/zip + Basic Launch → Full Launch).
+See `QUARANTINE_CUT_CRAZYGAMES_SPEC.md` for the full plan (P0 rebrand + SDK + ad-free build done; next: P1 16:9 desktop layout + landing polish, P2 cloud save via `SDK.data`, P3 cover/trailer/metadata/zip + Basic Launch → Full Launch). No ads are integrated anywhere; the game can go through Basic Launch (ads disabled by CrazyGames) and Full Launch (ads simply remain absent — the SDK integration for lifecycle/mute/data still satisfies Full requirements).
 
 Main branch (`main`) still hosts the original Acre by Acre H5 on GitHub Pages — untouched by changes on this branch.

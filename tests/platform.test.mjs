@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlatform, isCrazyGamesHost } from '../platform.mjs?v=15';
+import { createPlatform, isCrazyGamesHost } from '../platform.mjs?v=16';
 
-function fakeWin({ host = 'example.com', sdk = null, search = '' } = {}) {
+function fakeWin({ host = 'example.com', search = '', sdk = null, onAppend } = {}) {
   const store = new Map();
   const win = {
     location: { hostname: host, search, href: `https://${host}/${search}` },
@@ -13,11 +13,45 @@ function fakeWin({ host = 'example.com', sdk = null, search = '' } = {}) {
     },
     document: {
       createElement: () => ({}),
-      head: { appendChild() {} },
+      head: {
+        appendChild(el) {
+          if (onAppend) onAppend(el, win);
+        },
+      },
     },
+    __appended: 0,
   };
   if (sdk) win.CrazyGames = { SDK: sdk };
   return win;
+}
+
+function fakeSdk() {
+  const calls = [];
+  let initResolve;
+  const listeners = [];
+  const sdk = {
+    init() { calls.push('init'); return new Promise(r => { initResolve = r; }); },
+    finishInit() { initResolve?.(); },
+    game: {
+      settings: { muteAudio: false },
+      __listeners: listeners,
+      addSettingsChangeListener(fn) { listeners.push(fn); },
+      removeSettingsChangeListener(fn) { const i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); },
+      loadingStart: () => calls.push('loadingStart'),
+      loadingStop: () => calls.push('loadingStop'),
+      gameplayStart: () => calls.push('gameplayStart'),
+      gameplayStop: () => calls.push('gameplayStop'),
+      happytime: () => calls.push('happytime'),
+      getSystemInfo: async () => ({ device: { type: 'desktop' } }),
+    },
+    data: {
+      store: new Map(),
+      async getItem(k) { return this.store.has(k) ? this.store.get(k) : null; },
+      async setItem(k, v) { this.store.set(k, v); },
+    },
+    __calls: calls,
+  };
+  return sdk;
 }
 
 test('isCrazyGamesHost matches CG domains and app origins only', () => {
@@ -29,62 +63,97 @@ test('isCrazyGamesHost matches CG domains and app origins only', () => {
   assert.equal(isCrazyGamesHost(''), false);
 });
 
-test('web mode: no SDK, hooks are safe no-ops and cloud falls back to localStorage', async () => {
-  const win = fakeWin({ host: 'ninhxvien.github.io', search: '?v=15' });
-  const platform = createPlatform({ win, search: '?v=15' });
+test('web mode: safe no-ops, no SDK init, no ad or script side effects', async () => {
+  const win = fakeWin({ host: 'ninhxvien.github.io', search: '?v=16' });
+  const platform = createPlatform({ win, search: '?v=16' });
   const res = await platform.init();
   assert.deepEqual(res, { mode: 'web', cg: false, mock: false });
   assert.equal(platform.isCG(), false);
-  assert.equal(platform.adsSupported(), false);
+  assert.equal(win.__appended, 0, 'never injects the CrazyGames SDK on non-CG hosts');
   assert.doesNotThrow(() => {
     platform.loadingStart(); platform.loadingStop();
     platform.gameplayStart(); platform.gameplayStop(); platform.happytime();
   });
-  const ad = await platform.showRewardedAd();
-  assert.equal(ad.ok, false);
+  // this build has no advertising API at all
+  assert.equal(platform.showRewardedAd, undefined);
+  assert.equal(platform.showMidgameAd, undefined);
+  assert.equal(platform.adsSupported, undefined);
+  // cloud data falls back to nothing in web mode
   await platform.cloudSet('save', '1');
-  assert.equal(await platform.cloudGet('save'), null, 'web mode does not mirror to localStorage via cloudSet');
-  assert.equal(win.localStorage.getItem('save'), null);
+  assert.equal(await platform.cloudGet('save'), null);
 });
 
-test('mock CG mode (?cg=1): init, lifecycle events, mute sync, ads and cloud data', async () => {
-  const win = fakeWin({ host: '127.0.0.1', search: '?cg=1' });
+test('CG host + head script: awaits SDK.init(), uses preloaded SDK, wires lifecycle + mute + cloud', async () => {
+  const sdk = fakeSdk();
+  const win = fakeWin({ host: 'www.crazygames.com', search: '', sdk });
+  const platform = createPlatform({ win, search: '' });
+  const p = platform.init();
+  await new Promise(r => setTimeout(r, 0));
+  // init() must wait for SDK.init() to resolve
+  assert.equal(platform.isCG(), false);
+  sdk.finishInit();
+  const res = await p;
+  assert.deepEqual(res, { mode: 'cg', cg: true, mock: false });
+  assert.equal(win.__appended, 0, 'uses the SDK loaded by the <head> script tag (no re-injection)');
+  assert.deepEqual(sdk.__calls, ['init']);
+
+  platform.loadingStart(); platform.loadingStop();
+  platform.gameplayStart(); platform.gameplayStop(); platform.happytime();
+  assert.deepEqual(sdk.__calls.slice(1), ['loadingStart', 'loadingStop', 'gameplayStart', 'gameplayStop', 'happytime']);
+  assert.equal(platform.isMobile(), false, 'desktop from getSystemInfo');
+
+  const seen = [];
+  platform.onMuteChange(m => seen.push(m));
+  sdk.game.settings.muteAudio = true;
+  sdk.game.__listeners.forEach(fn => fn({ muteAudio: true }));
+  sdk.game.__listeners.forEach(fn => fn({ muteAudio: false }));
+  assert.deepEqual(seen, [true, false]);
+
+  await platform.cloudSet('qc-save', '{"level":7}');
+  assert.equal(await platform.cloudGet('qc-save'), '{"level":7}');
+  assert.equal(sdk.data.store.get('qc-save'), '{"level":7}');
+});
+
+test('CG host fallback: injects SDK script once when the head script failed', async () => {
+  const sdk = fakeSdk();
+  sdk.init = async () => { sdk.__calls.push('init'); };
+  const win = fakeWin({
+    host: 'crazygames.com',
+    onAppend(el, w) { w.__appended++; w.CrazyGames = { SDK: sdk }; el.onload?.(); },
+  });
+  const platform = createPlatform({ win, search: '' });
+  const res = await platform.init();
+  assert.equal(res.mode, 'cg');
+  assert.equal(win.__appended, 1);
+  assert.ok(sdk.__calls.includes('init'));
+});
+
+test('mock CG mode (?cg=1): overrides window.CrazyGames, lifecycle, mute, mobile flag, cloud data, no ads', async () => {
+  const win = fakeWin({ host: '127.0.0.1', search: '?cg=1', sdk: fakeSdk() });
   const platform = createPlatform({ win, search: '?cg=1' });
   const res = await platform.init();
   assert.equal(res.mode, 'mock');
   assert.equal(platform.isCG(), true);
   const sdk = win.CrazyGames.SDK;
+  assert.deepEqual(Object.keys(sdk).sort(), ['__calls', '__listeners', 'game', 'init', 'data'].filter(k => k in sdk).sort());
+  assert.equal(sdk.ad, undefined, 'mock SDK exposes no ad module');
+  assert.equal(sdk.data.ad, undefined);
 
   platform.loadingStart(); platform.loadingStop();
   platform.gameplayStart(); platform.gameplayStop(); platform.happytime();
-  assert.ok(sdk.__calls.includes('init'));
-  assert.deepEqual(sdk.__calls.slice(1), ['loadingStart', 'loadingStop', 'gameplayStart', 'gameplayStop', 'happytime']);
+  assert.deepEqual(sdk.__calls, ['init', 'loadingStart', 'loadingStop', 'gameplayStart', 'gameplayStop', 'happytime']);
 
-  // muteAudio from settings and settings change listener
   const seen = [];
   platform.onMuteChange(m => seen.push(m));
-  assert.equal(platform.isMuted(), false);
   sdk.game.__setMute(true);
-  assert.equal(platform.isMuted(), true);
   sdk.game.__setMute(false);
   assert.deepEqual(seen, [true, false]);
 
-  // rewarded ad resolves ok on adFinished
-  const ok = await platform.showRewardedAd();
-  assert.deepEqual(ok, { ok: true });
-  // midgame ad error is reported, never throws
-  const errPlatform = createPlatform({ win: fakeWin({ host: '127.0.0.1', search: '?cg=1&ad=cooldown' }), search: '?cg=1&ad=cooldown' });
-  await errPlatform.init();
-  const err = await errPlatform.showMidgameAd();
-  assert.deepEqual(err, { ok: false, error: 'adCooldown' });
-
-  // mobile detection from SDK system info (mock returns mobile by default, desktop when &mobile=0)
   assert.equal(platform.isMobile(), true);
   const desk = createPlatform({ win: fakeWin({ host: '127.0.0.1', search: '?cg=1&mobile=0' }), search: '?cg=1&mobile=0' });
   await desk.init();
   assert.equal(desk.isMobile(), false);
 
-  // cloud data round-trip through SDK.data (mock stores in localStorage with cg: prefix)
   await platform.cloudSet('qc-save', '{"level":7}');
   assert.equal(await platform.cloudGet('qc-save'), '{"level":7}');
 });

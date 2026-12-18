@@ -39,13 +39,6 @@
     linear-gradient(135deg, #45ecff 0%, #4d8bff 45%, #3bdcff 75%, #45ecff 100%) border-box;
   box-shadow: 0 0 22px rgba(70, 200, 255, 0.6), inset 0 0 0 1.5px rgba(120, 200, 255, 0.35), 0 20px 44px rgba(0, 0, 0, 0.6);
 }
-.v-panel[data-kind="noads"] {
-  background:
-    linear-gradient(180deg, #12125a 0%, #0d0f45 60%, #0a0c36 100%) padding-box,
-    linear-gradient(135deg, #c64dff 0%, #7d5cff 40%, #e04dff 75%, #7d5cff 100%) border-box;
-  box-shadow: 0 0 24px rgba(180, 80, 255, 0.65), inset 0 0 0 1.5px rgba(170, 120, 255, 0.4), 0 20px 44px rgba(0, 0, 0, 0.6);
-}
-
 .v-close {
   position: absolute; top: -7px; right: -6px; z-index: 4;
   width: 31px; height: 31px; border-radius: 50%;
@@ -166,21 +159,6 @@
 .v-settings .v-btn.outline-gold { margin-bottom: 10px; }
 .restore-btn { width: 90%; margin: 0 auto; min-height: 30px !important; font-size: 10.5px !important; border-radius: 8px !important; }
 .v-version { text-align: center; margin-top: 11px; font-family: var(--font-ui); font-weight: 700; font-size: 9.5px; letter-spacing: 0.06em; color: #8a95c8; }
-
-/* ============ NO ADS ============ */
-.v-noads { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.v-noads .v-title { font-size: 26px; margin-bottom: 6px; }
-.ads-orb {
-  width: 56px; height: 56px; border-radius: 50%; margin: 2px 0 10px;
-  display: grid; place-items: center;
-  background: radial-gradient(circle at 35% 28%, #ff6fc0, #c4188f 60%, #5a0b58 100%);
-  border: 3px solid #ffc0ee;
-  box-shadow: 0 0 16px rgba(255, 60, 180, 0.75), inset 0 2px 0 rgba(255, 255, 255, 0.45);
-  font-family: var(--font-ui); font-weight: 700; font-size: 16px; color: #fff;
-}
-.noads-line { margin: 0 0 6px; font-family: var(--font-ui); font-weight: 700; font-size: 15px; color: #7ef2ff; }
-.noads-desc { margin: 0 0 13px; font-family: var(--font-ui); font-weight: 600; font-size: 11.5px; line-height: 1.4; color: #b9c2ea; }
-.v-noads .v-btn { min-height: 44px; font-size: 20px; }
 
 /* ============ SO CLOSE! ============ */
 .v-lose { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 2px 2px; }

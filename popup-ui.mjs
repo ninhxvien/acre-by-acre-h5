@@ -2,7 +2,7 @@
  * Popup manager for Quarantine Cut:
  * Daily calendar, Settings, SO CLOSE! (lose), How to Play, Support, Restore.
  */
-import { svgMarkup } from './ui-icons.mjs?v=15';
+import { svgMarkup } from './ui-icons.mjs?v=16';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
