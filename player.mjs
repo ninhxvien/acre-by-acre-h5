@@ -1,5 +1,5 @@
-import { GAME_CONFIG } from './config.mjs?v=16';
-import { newProgress, sanitizeProgress } from './flow-state.mjs?v=16';
+import { GAME_CONFIG } from './config.mjs?v=17';
+import { newProgress, sanitizeProgress } from './flow-state.mjs?v=17';
 
 export const STORAGE_KEY = GAME_CONFIG.storageKey;
 export const MAX_LIVES = GAME_CONFIG.maxLives;

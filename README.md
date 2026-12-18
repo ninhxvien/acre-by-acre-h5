@@ -14,6 +14,7 @@ Tagline: *Draw the line. Cut them off. Claim the clean zone.*
   - **Ad-free build:** no banners, no midgame ads, no rewarded video, no ad badges/skip-AD buttons, no "No Ads" purchase popup — nothing in the UI or code sells or shows ads.
   - Local simulator `?cg=1` (no network, replaces `window.CrazyGames` with a mock); plain web mode elsewhere (no-ops).
   - 0-click landing into gameplay on CrazyGames (`?home=1` to inspect Home locally); no external links.
+- **Desktop / CrazyGames 16:9:** wide 3-column layout (info + how-to | game column | Run Status + Daily/Endless/Settings/Home shortcuts), HUD Home button on every layout, one-time mouse/keyboard hint, `min(420px, 60dvh)` card for short landscape iframes.
 - **Mobile:** hold-anywhere touch, safe areas, short-screen compact layout, auto-pause/resume on visibility, rotate hint only on touch phones in landscape (`body.touch-device`), DPR cap 2, idle overlay skip, small favicon + apple-touch icon.
 
 ## Local Run & QA
@@ -21,11 +22,12 @@ Tagline: *Draw the line. Cut them off. Claim the clean zone.*
 node --test tests/*.test.mjs
 python tools/serve.py 8196
 # web mode (Home):
-#   http://127.0.0.1:8196/?v=15
+#   http://127.0.0.1:8196/?v=17
 # CrazyGames simulator (auto-lands in gameplay, mock SDK):
-#   http://127.0.0.1:8196/?cg=1&v=15
+#   http://127.0.0.1:8196/?cg=1&v=17
 #   QA params: &home=1  &muteAudio=true  &mobile=0
 ```
+Wide layout QA: open the page inside an iframe of a standard CrazyGames size (e.g. 1280×720, 1366×768, 1920×1080, 1077×606) with `?cg=1&mobile=0&v=17`; short landscape sizes (907×510) use the widened centered card.
 In the mock simulator: `window.CrazyGames.SDK.__calls` lists SDK lifecycle calls (`init`, `loadingStart`, `loadingStop`, `gameplayStart`, `gameplayStop`, `happytime`) and `window.CrazyGames.SDK.game.__setMute(true)` toggles CG mute. `window.__acreDebug.platformInfo()` reports `{ cg, mock, mobile, muted, gameplayOn }`.
 
 ## Releasing (cache busting)
@@ -35,6 +37,6 @@ GitHub Pages / any CDN caches files ~10 min, so every deploy must bump the versi
 3. Every module import + levels JSON fetch (`?v=NN` in `*.mjs`, `core/*.mjs`) so fresh HTML never mixes with cached old modules.
 
 ## CrazyGames submission
-See `QUARANTINE_CUT_CRAZYGAMES_SPEC.md` for the full plan (P0 rebrand + SDK + ad-free build done; next: P1 16:9 desktop layout + landing polish, P2 cloud save via `SDK.data`, P3 cover/trailer/metadata/zip + Basic Launch → Full Launch). No ads are integrated anywhere; the game can go through Basic Launch (ads disabled by CrazyGames) and Full Launch (ads simply remain absent — the SDK integration for lifecycle/mute/data still satisfies Full requirements).
+See `QUARANTINE_CUT_CRAZYGAMES_SPEC.md` for the full plan (P0 rebrand + SDK + ad-free build and P1 16:9 desktop layout done; next: P2 cloud save via `SDK.data`, P3 cover/trailer/metadata/zip + Basic Launch → Full Launch). No ads are integrated anywhere; the game can go through Basic Launch (ads disabled by CrazyGames) and Full Launch (ads simply remain absent — the SDK integration for lifecycle/mute/data still satisfies Full requirements).
 
 Main branch (`main`) still hosts the original Acre by Acre H5 on GitHub Pages — untouched by changes on this branch.

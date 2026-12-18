@@ -46,22 +46,24 @@ Internal identifier names (`createAcreSim`, `loadAcreDataset`, `__acreDebug`) in
 - Web build (`main`-style hosts): Home screen as before.
 - `?level=N` direct link still works everywhere.
 
-## 4. P0 status (v16 on this branch)
+## 4. Status (v17 on this branch: P0 + P1 done)
 
 - [x] Branch `quarantine-cut`, new name/title/logo/favicon/apple-icon, virus fiction texts, storage key.
 - [x] Removed every ad-related element: ADS badge, HUD skip-AD button, NO ADS popup & settings row, `noAds` player setting, ad CSS and all ad code/mocks.
 - [x] Real CrazyGames SDK v3 loaded via `<head>` script tag + `platform.mjs` adapter (3 modes) + boot loader + loading/gameplay/happytime hooks + mute sync + cloud helpers.
 - [x] 0-click landing on CG mode; Home hidden unless `?home=1`/web.
 - [x] Rotate hint gated to `body.touch-device` (desktop 16:9 iframes never show it).
+- [x] P1 wide desktop layout + side panels + HUD Home button + desktop input hint + resized card mode for short landscape iframes.
 - [x] Tests: `tests/platform.test.mjs` (host detection, web no-ops, preloaded-SDK path, fallback injection, mock CG lifecycle/mute/cloud, asserts no ad API), 21/21 pass.
 
 ## 5. Remaining phases
 
-### P1 — Portal layout (16:9 desktop + mobile)
-- Wide layout for desktop iframes (`907×510, 1216×684, 1366×768, 1920×1080`): center portrait board column + neon side panels (title/controls/how-to + daily/endless shortcuts) + HUD readable at DPR 1.
-- Test all CG reference sizes (`800×450`, `1080×607` tablet, mobile portrait) + `?cg=1&home=1`.
-- Mouse hold / Space hint for desktop (`Hold Left Click or Space`), first-run overlay (shown once, localStorage flag).
-- Hide `/` orient locks properly: do not rely on `ontouchstart`; use `platform.isMobile()` (SDK `getSystemInfo`) — already the source for `body.touch-device`.
+### P1 — Portal layout (16:9 desktop + tablet) — DONE (v17)
+- **Wide layout** (`(min-width: 900px) and (min-height: 560px) and (min-aspect-ratio: 1/1)`) for CrazyGames desktop/tablet iframes (`1077×606, 1216×684, 1280×720, 1366×768, 1536×864, 1920×1080, 1080×607`): 3-column grid = left info panel (brand, how-to steps, controls) + center game column (max 500px: HUD, board, hint, combo meter) + right panel (live Run Status: level, zones cleared, daily streak, best combo; quick buttons Daily Outbreak / Endless / Settings / Home).
+- **Small landscape iframes** (`907×510, 821×462`, h < 560): centered phone-style card widened to `min(420px, 60dvh)` so the board stays large; phone-portrait & narrow windows keep the rounded card layout.
+- **HUD Home button** (`#hud-home`, top-left of the play HUD on every layout) → 1-click back to Home (Daily/Endless/Campaign pills), also used by the side panels.
+- **Desktop input hint** (`#input-hint`): non-blocking pill "Hold Left Click or Space to draw your laser line", shown once on first non-touch play (hidden on touch devices, localStorage `qc_input_hint_seen`, auto-dismiss 7s or on first press).
+- QA at 1280×720, 1920×1080, 1366×768, 1077×606, 907×510: side-panel buttons (Daily popup, Endless notice, Settings, Home), HUD Home, gameplayStart/Stop sequence, 0 console errors.
 
 ### P2 — Full Launch SDK extras (cloud save, mute polish — NO ads)
 - **Cloud save**: on boot `platform.cloudGet('quarantinecut-save')` → merge with local player (newest `updatedAt` wins), persist to both `savePlayer()` and `platform.cloudSet`; flush on level win / settings change / pagehide.

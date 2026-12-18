@@ -12,17 +12,17 @@
   <meta name="apple-mobile-web-app-title" content="Quarantine Cut">
   <meta name="format-detection" content="telephone=no">
   <title>Quarantine Cut — Neon Virus Arcade</title>
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=16">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=16">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=17">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=17">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&family=Titan+One&display=swap">
-  <link rel="stylesheet" href="style.css?v=16">
-  <link rel="stylesheet" href="popups.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="popups.css?v=17">
   <script>
     // Stale-build guard: if a newer deploy exists, reload this tab once onto the fresh build
     (function () {
-      var V = '16', KEY = 'qc_ver_reloaded';
+      var V = '17', KEY = 'qc_ver_reloaded';
       function check() {
         if (document.hidden) return;
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -45,7 +45,7 @@
   </script>
   <!-- CrazyGames HTML5 SDK v3: must load before our game code; SDK.init() is awaited in app boot (platform.mjs) -->
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
-  <script type="module" src="app.mjs?v=16"></script>
+  <script type="module" src="app.mjs?v=17"></script>
 </head>
 <body>
   <div class="panorama-bg" aria-hidden="true"></div>
@@ -65,7 +65,11 @@
     <section id="screen-play" class="screen" hidden aria-label="Gameplay">
       <header class="play-hud">
         <div class="hud-top-row">
-          <div class="hud-left-spacer" aria-hidden="true"></div>
+          <button id="hud-home" class="hud-home-btn" type="button" aria-label="Home">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V19a1.2 1.2 0 0 0 1.2 1.2h3.4v-5.4h3.2v5.4H17a1.2 1.2 0 0 0 1.2-1.2V9.6"/>
+            </svg>
+          </button>
           <h1 id="hud-title" class="hud-title">Level 1</h1>
           <button id="hud-gear" class="gear-btn hud-gear-btn" type="button" aria-label="Settings">
             <img src="assets/icon_settings.png" alt="Settings">
@@ -101,7 +105,57 @@
       </div>
 
       <canvas id="play-overlay" aria-hidden="true"></canvas>
+
+      <div id="input-hint" class="input-hint" hidden>
+        <svg class="ih-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6.5" y="2.5" width="11" height="19" rx="5.5"/><path d="M12 6.5v5"/><path d="M12 6.5v5" stroke-width="3.4"/>
+        </svg>
+        <span><b>Hold Left Click</b> or <b>Space</b> to draw your laser line</span>
+      </div>
     </section>
+
+    <!-- Wide-screen (CrazyGames 16:9 iframes) side panels: informational only, hidden on phones/portrait -->
+    <aside id="side-left" class="wide-side">
+      <div class="ws-brand">
+        <div class="ws-kicker">NEON VIRUS ARCADE</div>
+        <div class="ws-title"><span>QUARANTINE</span> <b>CUT</b></div>
+        <div class="ws-tag">Draw the line. Cut them off. Claim the clean zone.</div>
+      </div>
+      <div class="ws-card">
+        <div class="ws-h">HOW TO PLAY</div>
+        <ol class="ws-steps">
+          <li><b>Hold</b> to draw a laser line inward.</li>
+          <li>The line <b>cuts the arena</b> when it reaches the far border.</li>
+          <li>The clean side joins your <b>territory</b>.</li>
+          <li>Viruses trapped inside are <b>isolated</b> and purged.</li>
+          <li>Sterilize <b>90%</b> of the arena to clear the level.</li>
+        </ol>
+      </div>
+      <div class="ws-card ws-controls">
+        <div class="ws-h">CONTROLS</div>
+        <div class="ws-ctrl"><span class="ws-key">HOLD</span><span>Left click or <b>Space</b></span></div>
+        <div class="ws-ctrl"><span class="ws-key">MOVE</span><span>Antibody orb patrols the border automatically</span></div>
+      </div>
+    </aside>
+
+    <aside id="side-right" class="wide-side">
+      <div class="ws-card">
+        <div class="ws-h">RUN STATUS</div>
+        <div class="ws-stat"><span>Level</span><b id="ws-level">1 / 100</b></div>
+        <div class="ws-stat"><span>Zones cleared</span><b id="ws-cleared">0 / 100</b></div>
+        <div class="ws-stat"><span>Daily streak</span><b id="ws-streak">0</b></div>
+        <div class="ws-stat"><span>Best combo</span><b id="ws-combo">—</b></div>
+      </div>
+      <div class="ws-card ws-actions">
+        <div class="ws-h">PLAY</div>
+        <button id="ws-daily" class="ws-btn pink" type="button">Daily Outbreak</button>
+        <button id="ws-endless" class="ws-btn teal" type="button">Endless Mode</button>
+        <div class="ws-row">
+          <button id="ws-settings" class="ws-btn ghost" type="button">Settings</button>
+          <button id="ws-home" class="ws-btn ghost" type="button">Home</button>
+        </div>
+      </div>
+    </aside>
 
     <div id="daily-splash" class="daily-splash" hidden aria-hidden="true">
       <div class="hazard-bar top"></div>

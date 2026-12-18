@@ -4,16 +4,16 @@
  * Home (Level / Daily / Endless locked) -> Settings / Daily calendar -> Daily outbreak splash
  * -> Gameplay (HUD, combo meter, 3 Daily fields) -> SO CLOSE! / REVIVE! / ZONE CLEAR!
  */
-import { GAME_CONFIG } from './config.mjs?v=16';
-import { buildLevelList, newProgress, nextUncompleted, completeLevel } from './flow-state.mjs?v=16';
-import { calendarDayKey, loadPlayer, savePlayer, syncLives, getDailyStatus } from './player.mjs?v=16';
-import { createAudio } from './audio.mjs?v=16';
-import { createBoardAdapter } from './board-adapter.mjs?v=16';
-import { createPopupManager } from './popup-ui.mjs?v=16';
-import { renderHome } from './flow-ui.mjs?v=16';
-import { loadAcreDataset, getLevelSpec, getDailyFields, getEndlessLevelSpec, formatDailyLabel } from './core/level-data.mjs?v=16';
-import { PALETTES } from './core/palettes.mjs?v=16';
-import { createPlatform } from './platform.mjs?v=16';
+import { GAME_CONFIG } from './config.mjs?v=17';
+import { buildLevelList, newProgress, nextUncompleted, completeLevel } from './flow-state.mjs?v=17';
+import { calendarDayKey, loadPlayer, savePlayer, syncLives, getDailyStatus } from './player.mjs?v=17';
+import { createAudio } from './audio.mjs?v=17';
+import { createBoardAdapter } from './board-adapter.mjs?v=17';
+import { createPopupManager } from './popup-ui.mjs?v=17';
+import { renderHome } from './flow-ui.mjs?v=17';
+import { loadAcreDataset, getLevelSpec, getDailyFields, getEndlessLevelSpec, formatDailyLabel } from './core/level-data.mjs?v=17';
+import { PALETTES } from './core/palettes.mjs?v=17';
+import { createPlatform } from './platform.mjs?v=17';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -56,15 +56,26 @@ async function boot() {
   const hudPct = document.querySelector('#hud-progress-pct');
   const comboMeter = document.querySelector('#combo-meter');
   const hudGear = document.querySelector('#hud-gear');
+  const hudHome = document.querySelector('#hud-home');
   const dailySplash = document.querySelector('#daily-splash');
   const dailySplashDate = document.querySelector('#daily-splash-date');
   const fadeVeil = document.querySelector('#fade-veil');
+  const inputHint = document.querySelector('#input-hint');
+  const wsLevel = document.querySelector('#ws-level');
+  const wsCleared = document.querySelector('#ws-cleared');
+  const wsStreak = document.querySelector('#ws-streak');
+  const wsCombo = document.querySelector('#ws-combo');
+  const wsDaily = document.querySelector('#ws-daily');
+  const wsEndless = document.querySelector('#ws-endless');
+  const wsSettings = document.querySelector('#ws-settings');
+  const wsHome = document.querySelector('#ws-home');
 
   let activeScreen = 'home';
   let activeEntry = null;
   let endlessRound = 1;
   let gameplayOn = false;
   let pendingGameplay = false;
+  let bestComboSession = 0;
 
   // ---- CrazyGames gameplayStart/gameplayStop signal (only real gameplay transitions, never tab focus) ----
   function setGameplay(on) {
@@ -83,9 +94,47 @@ async function boot() {
     return nextLevelNumber() >= 51 || player.progress.completed.length >= 51;
   }
 
+  // Wide desktop (CrazyGames 16:9) side panel status
+  function syncWideStats() {
+    if (wsLevel) wsLevel.textContent = `${nextLevelNumber()} / ${levels.length}`;
+    if (wsCleared) wsCleared.textContent = `${player.progress.completed.length} / ${levels.length}`;
+    if (wsStreak) wsStreak.textContent = String(player.dailyStreak || 0);
+    if (wsEndless) {
+      const unlocked = isEndlessUnlocked();
+      wsEndless.textContent = unlocked ? 'Endless Mode' : 'Endless Mode · Lv 51';
+      wsEndless.classList.toggle('locked', !unlocked);
+    }
+  }
+
+  // ---- Desktop mouse/keyboard hint (shown once on the first non-touch play) ----
+  let hintSeen = false;
+  try { hintSeen = localStorage.getItem('qc_input_hint_seen') === '1'; } catch {}
+  let hintTimer = 0;
+  function showInputHintIfNeeded() {
+    if (touchDevice || hintSeen || !inputHint) return;
+    clearTimeout(hintTimer);
+    inputHint.hidden = false;
+    requestAnimationFrame(() => inputHint.classList.add('show'));
+    hintTimer = setTimeout(dismissInputHint, 7000);
+  }
+  function dismissInputHint() {
+    if (!inputHint || inputHint.hidden) return;
+    clearTimeout(hintTimer);
+    inputHint.classList.remove('show');
+    hintSeen = true;
+    try { localStorage.setItem('qc_input_hint_seen', '1'); } catch {}
+    setTimeout(() => { if (!inputHint.classList.contains('show')) inputHint.hidden = true; }, 240);
+  }
+  window.addEventListener('pointerdown', dismissInputHint, { capture: true, passive: true });
+  window.addEventListener('keydown', e => { if (e.code === 'Space') dismissInputHint(); }, { capture: true });
+
   function syncPlayHud(snap) {
     hudTitle.textContent = snap.modeType === 'levels' ? `Level ${snap.level}` : snap.label;
     hudHearts.forEach((d, i) => d.classList.toggle('off', i >= snap.hearts));
+    if (snap.combo > bestComboSession) {
+      bestComboSession = snap.combo;
+      if (wsCombo) wsCombo.textContent = `x${bestComboSession}`;
+    }
     if (snap.difficulty) {
       hudDiff.hidden = false;
       hudDiff.textContent = snap.difficulty;
@@ -145,6 +194,7 @@ async function boot() {
   function renderHomeScreen() {
     const todayKey = calendarDayKey();
     const dailyStatus = { canClaim: player.lastDailyKey !== todayKey };
+    syncWideStats();
     renderHome({
       root: screens.home,
       nextLevel: nextLevelNumber(),
@@ -249,6 +299,7 @@ async function boot() {
       bootLoad.classList.add('boot-done');
       setTimeout(() => { try { bootLoad.remove(); } catch {} }, 280);
     }
+    syncWideStats();
     platform.loadingStop();
   }
 
@@ -263,6 +314,7 @@ async function boot() {
       setScreenImmediate('play');
       board.loadLevel(entry);
       if (resumeOrDefer()) setGameplay(true);
+      showInputHintIfNeeded();
     };
     if (bypassFade) launch(); else await fadeSwitch(launch);
   }
@@ -278,6 +330,7 @@ async function boot() {
       setScreenImmediate('play');
       board.loadLevel(entry);
       if (resumeOrDefer()) setGameplay(true);
+      showInputHintIfNeeded();
     });
   }
 
@@ -305,6 +358,7 @@ async function boot() {
     if (activeEntry === entry && activeScreen === 'play' && !popups.isOpen()) {
       if (tryResumePlay()) setGameplay(true);
       else pendingGameplay = true;
+      showInputHintIfNeeded();
     }
   }
 
@@ -361,6 +415,45 @@ async function boot() {
   }
 
   hudGear.addEventListener('click', () => { audio.playSfx('uiClick'); openSettings('play'); });
+  hudHome.addEventListener('click', () => {
+    audio.playSfx('uiClick');
+    if (activeScreen !== 'play') return;
+    board.setPaused(true);
+    audio.setPaused(false);
+    fadeSwitch(() => setScreenImmediate('home'));
+  });
+
+  // ---- Wide desktop side panel actions (CrazyGames 16:9) ----
+  wsDaily?.addEventListener('click', () => {
+    audio.playSfx('uiClick');
+    const open = () => popups.openDaily({ now: Date.now(), onPlay: () => startDailyChallenge() });
+    if (activeScreen === 'play') {
+      board.setPaused(true);
+      audio.setPaused(false);
+      fadeSwitch(() => { setScreenImmediate('home'); open(); });
+    } else open();
+  });
+  wsEndless?.addEventListener('click', () => {
+    audio.playSfx('uiClick');
+    if (!isEndlessUnlocked()) {
+      if (activeScreen === 'play') { board.setPaused(true); setGameplay(false); }
+      popups.openNotice({
+        title: 'ENDLESS MODE',
+        message: 'Reach Level 51 to unlock Endless Mode.',
+        onClose: () => { if (activeScreen === 'play' && activeEntry) { if (tryResumePlay()) setGameplay(true); } },
+      });
+      return;
+    }
+    startEndless(1);
+  });
+  wsSettings?.addEventListener('click', () => { audio.playSfx('uiClick'); openSettings(activeScreen); });
+  wsHome?.addEventListener('click', () => {
+    audio.playSfx('uiClick');
+    if (activeScreen !== 'play') return;
+    board.setPaused(true);
+    audio.setPaused(false);
+    fadeSwitch(() => setScreenImmediate('home'));
+  });
 
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 
