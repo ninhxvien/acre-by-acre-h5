@@ -11,10 +11,11 @@ import { renderAcreFrame } from './core/neon-render.mjs';
 const FIXED_DT = 1 / 120;
 
 function praiseWord(gainedRatio) {
-  if (gainedRatio >= 0.30) return 'ULTRA!';
+  // Matched to video: +30% shows "HUGE!", +35/36% shows "ULTRA!", +7% shows no word (COMBO only)
+  if (gainedRatio >= 0.33) return 'ULTRA!';
   if (gainedRatio >= 0.20) return 'HUGE!';
-  if (gainedRatio >= 0.12) return 'GREAT!';
-  if (gainedRatio >= 0.07) return 'NICE!';
+  if (gainedRatio >= 0.14) return 'GREAT!';
+  if (gainedRatio >= 0.10) return 'NICE!';
   return '';
 }
 
@@ -166,7 +167,7 @@ export function createBoardAdapter({
     displayPct = 100; targetPct = 100;
     if (entry.modeType === 'daily' && fieldIndex < fields.length - 1) {
       mode = 'won';
-      pendingTransitionTimer = 0.75;
+      pendingTransitionTimer = 1.25;
       audio?.playSfx('win');
       emitState();
       return;
@@ -209,7 +210,11 @@ export function createBoardAdapter({
           const dist = 0.07 + (i % 3) * 0.05 + (i * 0.017);
           return { ang, dist, r: 4.5 + (i % 3) * 2.2, color: i % 3 === 0 ? '#a8d8ff' : i % 3 === 1 ? '#8a86ff' : '#9ecbff' };
         });
-        hitFx = { x: e.enemyX ?? e.x, y: e.enemyY ?? e.y, age: 0, bubbles };
+        hitFx = {
+          x: e.enemyX ?? e.x, y: e.enemyY ?? e.y, age: 0, bubbles,
+          hasBeam: Number.isFinite(e.beamOx) && Number.isFinite(e.beamOy),
+          ax: e.beamOx, ay: e.beamOy,
+        };
         comboTexts = [];
         audio?.playSfx('hit');
       } else if (e.type === 'revive') {
@@ -282,7 +287,7 @@ export function createBoardAdapter({
     }
     if (hitFx) {
       hitFx.age += dt;
-      if (hitFx.age > 1.35) hitFx = null;
+      if (hitFx.age > 1.55) hitFx = null;
     }
     if (reviveFx) {
       reviveFx.age += dt;
@@ -397,6 +402,7 @@ export function createBoardAdapter({
       showProgress: mode !== 'transition',
       comboLit: getLitNodes(phase),
       paletteId: (transition ? transition.oldPalette : palette).id,
+      difficulty: entry.modeType === 'levels' ? (s?.difficulty || '') : '',
       fps,
     };
   }

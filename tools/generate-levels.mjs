@@ -312,10 +312,10 @@ function buildEnemyList(levelNum, poly, rng) {
     if (kind === 'spike') { delete enemy.angle; delete enemy.speedRatio; }
     if (kind === 'bounce') enemy.gravityRatio = 0.26;
     if (kind === 'linkpair') enemy.sep = 0.12;
-    if (kind === 'cannon') { enemy.speedRatio = 0; enemy.fireInterval = 1.85; enemy.bulletSpeedRatio = 0.12; }
-    if (kind === 'conveyor' || kind === 'conveyorCannon') {
+    if (kind === 'cannon') { enemy.speedRatio = 0.09; enemy.fireInterval = 1.85; enemy.bulletSpeedRatio = 0.12; }
+    if (kind === 'conveyor' || kind === 'conveyorCannon' || kind === 'cannon') {
       const c = interiorPoint(poly);
-      const r = 0.13;
+      const r = kind === 'cannon' ? 0.10 : 0.13;
       const hex = Array.from({ length: 6 }, (_, k) => {
         const a = (TAU * k) / 6;
         const px = c.x + Math.cos(a) * r;
@@ -353,13 +353,13 @@ function main() {
     shape: 'n004',
     name: 'Hex Vault',
     scale: 0.84,
-    startS: 0.10,
+    startS: 0.115,
     enemies: [
       { kind: 'spiky', x: 0.5, y: 0.5, angle: 0.2, speedRatio: 0.045 },
-      { kind: 'spiky', x: 0.33, y: 0.35, angle: 1.4, speedRatio: 0.045 },
-      { kind: 'spiky', x: 0.67, y: 0.35, angle: 2.6, speedRatio: 0.045 },
-      { kind: 'spiky', x: 0.33, y: 0.65, angle: 3.7, speedRatio: 0.045 },
-      { kind: 'spiky', x: 0.67, y: 0.65, angle: 4.9, speedRatio: 0.045 },
+      { kind: 'spiky', x: 0.32, y: 0.35, angle: 1.57, speedRatio: 0.045 },
+      { kind: 'spiky', x: 0.68, y: 0.35, angle: 1.57, speedRatio: 0.045 },
+      { kind: 'spiky', x: 0.32, y: 0.65, angle: 1.57, speedRatio: 0.045 },
+      { kind: 'spiky', x: 0.68, y: 0.65, angle: 1.57, speedRatio: 0.045 },
     ],
   };
 

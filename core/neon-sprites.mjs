@@ -13,6 +13,7 @@ export function drawDrifter(ctx, e, palette, animTime, toX, toY, size, alpha = 1
   ctx.shadowBlur = 9;
 
   const kind = e.kind || 'basic';
+  if (kind === 'ghost' && e.visible === false) ctx.globalAlpha = alpha * 0.16;
 
   if (kind === 'snake' || (kind === 'swirl')) {
     if (kind === 'snake') {
@@ -56,7 +57,7 @@ export function drawDrifter(ctx, e, palette, animTime, toX, toY, size, alpha = 1
     return;
   }
 
-  if (kind === 's_rune') {
+  if (kind === 's_rune' || kind === 'bounce') {
     const s = r * 1.02;
     const rr = r * 0.42;
     ctx.beginPath();
@@ -141,14 +142,52 @@ export function drawDrifter(ctx, e, palette, animTime, toX, toY, size, alpha = 1
     return;
   }
 
+  if (kind === 'crawler' || kind === 'crawler2') {
+    // Multi-segment worm crawling along the active boundary
+    const segs = Array.isArray(e.trail) ? e.trail : [];
+    for (let k = Math.min(4, segs.length - 1); k >= 1; k--) {
+      const tx = toX(segs[k].x), ty = toY(segs[k].y);
+      const rr = Math.max(4, r * (0.8 - k * 0.09));
+      ctx.globalAlpha = alpha * (0.85 - k * 0.13);
+      ctx.beginPath(); ctx.arc(tx, ty, rr, 0, TAU);
+      ctx.fillStyle = '#2a0622'; ctx.fill();
+      ctx.strokeStyle = PINK; ctx.lineWidth = 2.2; ctx.stroke();
+    }
+    ctx.globalAlpha = alpha;
+    ctx.beginPath(); ctx.arc(x, y, r * 0.92, 0, TAU);
+    ctx.fillStyle = '#2a0622'; ctx.fill();
+    ctx.strokeStyle = PINK; ctx.lineWidth = 2.8; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r * 0.34, 0, TAU); ctx.fillStyle = WHT; ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  if (kind === 'webSpawner' || kind === 'spawner') {
+    // Web-spinner drifter (its slow zone is drawn separately on the board)
+    ctx.beginPath(); ctx.arc(x, y, r * 0.95, 0, TAU);
+    ctx.fillStyle = '#200a22'; ctx.fill();
+    ctx.strokeStyle = PINK; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = HOT; ctx.lineWidth = 1.3;
+    for (let i = 0; i < 6; i++) {
+      const a = (TAU * i) / 6 + animTime * 0.5;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * r * 0.88, y + Math.sin(a) * r * 0.88); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(x, y, r * 0.5, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r * 0.2, 0, TAU); ctx.fillStyle = WHT; ctx.fill();
+    ctx.restore();
+    return;
+  }
+
   // Default: spiky urchin — hollow ring with thin glowing spikes (matches video spiky drifters)
   const R = kind === 'spike' ? r * 0.78 : r;
   const spikes = 10;
+  const rot = kind === 'spike' ? 0 : animTime * 0.35;
   ctx.save();
   ctx.strokeStyle = PINK; ctx.lineCap = 'round';
   ctx.lineWidth = 2.1;
   for (let i = 0; i < spikes; i++) {
-    const a = (TAU * i) / spikes + animTime * 0.35;
+    const a = (TAU * i) / spikes + rot;
     ctx.beginPath();
     ctx.moveTo(x + Math.cos(a) * R * 0.95, y + Math.sin(a) * R * 0.95);
     ctx.lineTo(x + Math.cos(a) * R * 1.5, y + Math.sin(a) * R * 1.5);

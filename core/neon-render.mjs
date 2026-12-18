@@ -93,6 +93,34 @@ function fillPoly(ctx, poly, color, toX, toY) {
   ctx.fill();
 }
 
+function drawSpiderWeb(ctx, z, toX, toY, animTime) {
+  const cx = toX(z.x), cy = toY(z.y);
+  const R = z.r * (toX(1) - toX(0));
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(Math.sin(animTime * 0.6) * 0.05);
+  ctx.fillStyle = 'rgba(150, 110, 255, 0.09)';
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(204, 186, 255, 0.5)';
+  ctx.lineWidth = 1.0;
+  for (let i = 0; i < 8; i++) {
+    const a = (TAU * i) / 8;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R); ctx.stroke();
+  }
+  for (let ring = 1; ring <= 4; ring++) {
+    const rr = (R * ring) / 4;
+    ctx.beginPath();
+    for (let i = 0; i <= 8; i++) {
+      const a = (TAU * i) / 8;
+      const rad = rr * (i % 2 === 0 ? 1 : 0.92);
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function renderAcreFrame({
   bg, ov, w, h, ovW, ovH, fieldBox, palette, snap, animTime,
   playerTrail = [], comboTexts = [], ghosts = [], cutFlashes = [],
@@ -193,7 +221,30 @@ export function renderAcreFrame({
   // === Active polygon (skipped when win: remaining region already merged into capturedPolys) ===
   if (!winMode) {
     fillPoly(bg, snap.poly, '#070625', toX, toY);
+    // Spider-web slow zones inside the active region (webSpawner drifters)
+    if (Array.isArray(snap.slowZones) && snap.slowZones.length) {
+      bg.save();
+      tracePoly(bg, snap.poly, toX, toY);
+      bg.clip();
+      for (const z of snap.slowZones) drawSpiderWeb(bg, z, toX, toY, animTime);
+      bg.restore();
+    }
     strokeDoubleBorder(bg, snap.poly, palette, toX, toY, 1.0);
+  }
+
+  // === Enemy rail paths (conveyor / cannon dotted rails) ===
+  for (const e of snap.enemies) {
+    if (!Array.isArray(e.path) || e.path.length < 2) continue;
+    bg.save();
+    bg.setLineDash([2.6, 5.4]);
+    bg.strokeStyle = 'rgba(170, 185, 235, 0.42)';
+    bg.lineWidth = 1.4;
+    bg.beginPath();
+    bg.moveTo(toX(e.path[0].x), toY(e.path[0].y));
+    for (let i = 1; i < e.path.length; i++) bg.lineTo(toX(e.path[i].x), toY(e.path[i].y));
+    if (e.closed) bg.closePath();
+    bg.stroke();
+    bg.restore();
   }
 
   // === Ghost outlines of trapped enemies ===
@@ -349,20 +400,39 @@ export function renderAcreFrame({
     }
   }
 
-  // === Hit VFX: white flare at impact (full-screen maroon tint + bubble rings are drawn on overlay) ===
+  // === Hit VFX: broken pink beam, impact flare, red rings (maroon overlay + bubbles on overlay canvas) ===
   if (hitFx) {
     const age = hitFx.age;
-    if (age < 0.5) {
-      const u = age / 0.5;
+    if (age < 0.55) {
       const hx = toX(hitFx.x), hy = toY(hitFx.y);
-      bg.save();
-      bg.globalAlpha = (1 - u) * 0.95;
-      bg.shadowColor = '#ffffff'; bg.shadowBlur = 16;
-      bg.strokeStyle = '#ffffff'; bg.lineWidth = 2.6 * (1 - u * 0.5);
-      bg.beginPath(); bg.arc(hx, hy, 8 + u * 26, 0, TAU); bg.stroke();
-      bg.fillStyle = 'rgba(255,255,255,0.55)';
-      bg.beginPath(); bg.arc(hx, hy, 9 * (1 - u), 0, TAU); bg.fill();
-      bg.restore();
+      const u = Math.min(1, age / 0.55);
+      if (hitFx.hasBeam) {
+        const ox = toX(hitFx.ax), oy = toY(hitFx.ay);
+        bg.save();
+        bg.globalAlpha = Math.max(0, 1 - u * u) * 0.95;
+        bg.lineCap = 'round';
+        bg.shadowColor = 'rgba(255, 50, 150, 0.95)'; bg.shadowBlur = 12;
+        bg.strokeStyle = '#ff3d9a'; bg.lineWidth = 4.4;
+        bg.beginPath(); bg.moveTo(ox, oy); bg.lineTo(hx, hy); bg.stroke();
+        bg.strokeStyle = '#ffd0e8'; bg.lineWidth = 1.6;
+        bg.beginPath(); bg.moveTo(ox, oy); bg.lineTo(hx, hy); bg.stroke();
+        bg.strokeStyle = '#ff5aa8'; bg.lineWidth = 2.8 * (1 - u * 0.4);
+        bg.beginPath(); bg.arc(hx, hy, 9 + u * 14, 0, TAU); bg.stroke();
+        bg.beginPath(); bg.arc(ox, oy, 8.5, 0, TAU); bg.stroke();
+        bg.restore();
+      }
+      // White flare at impact
+      const fu = Math.min(1, age / 0.32);
+      if (fu < 1) {
+        bg.save();
+        bg.globalAlpha = (1 - fu) * 0.95;
+        bg.shadowColor = '#ffffff'; bg.shadowBlur = 16;
+        bg.strokeStyle = '#ffffff'; bg.lineWidth = 2.6 * (1 - fu * 0.5);
+        bg.beginPath(); bg.arc(hx, hy, 8 + fu * 26, 0, TAU); bg.stroke();
+        bg.fillStyle = 'rgba(255,255,255,0.6)';
+        bg.beginPath(); bg.arc(hx, hy, 10 * (1 - fu), 0, TAU); bg.fill();
+        bg.restore();
+      }
     }
   }
 
@@ -414,21 +484,21 @@ export function renderAcreFrame({
 function renderOverlayEffects(ov, ovW, ovH, { confetti, animTime, hitFx, hitX, hitY, size }) {
   if (!ov) return;
   ov.clearRect(0, 0, ovW, ovH);
-  // Full-screen maroon tint + expanding bubble rings after a hit (matches video frame 0:35-0:38)
-  if (hitFx && hitFx.age >= 0.14 && hitFx.age < 1.2) {
+  // Full-screen maroon tint + expanding bubble rings ~0.45s after a hit (matches video 0:35-0:38)
+  if (hitFx && hitFx.age >= 0.42 && hitFx.age < 1.45) {
     const age = hitFx.age;
-    const v = (age - 0.14) / 1.06;
-    const strength = v < 0.25 ? v / 0.25 : 1 - (v - 0.25) / 0.75;
+    const v = (age - 0.42) / 1.03;
+    const strength = v < 0.2 ? v / 0.2 : 1 - (v - 0.2) / 0.8;
     ov.save();
-    ov.fillStyle = `rgba(92, 12, 60, ${Math.max(0, strength) * 0.46})`;
+    ov.fillStyle = `rgba(92, 12, 60, ${Math.max(0, strength) * 0.5})`;
     ov.fillRect(0, 0, ovW, ovH);
-    const t = age - 0.14;
+    const t = age - 0.42;
     for (const b of hitFx.bubbles) {
       const d = b.dist * size * Math.min(1, t * 1.7);
       const ox = hitX + Math.cos(b.ang) * d;
       const oy = hitY + Math.sin(b.ang) * d;
       const rr = b.r * (1 + t * 0.45);
-      ov.globalAlpha = Math.max(0, Math.min(1, 1 - t / 0.95)) * 0.78;
+      ov.globalAlpha = Math.max(0, Math.min(1, 1 - t / 1.0)) * 0.78;
       ov.strokeStyle = b.color;
       ov.lineWidth = 1.8;
       ov.beginPath(); ov.arc(ox, oy, rr, 0, TAU); ov.stroke();

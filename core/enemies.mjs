@@ -115,7 +115,13 @@ export function stepEnemiesAndProjectiles({ enemies, projectiles, poly, bIndex, 
       const s = sampleBoundary(bIndex, e.crawlS);
       e.x = s.x + s.nx * (e.radius * 1.15);
       e.y = s.y + s.ny * (e.radius * 1.15);
-    } else if ((e.kind === 'conveyor' || e.kind === 'conveyorCannon') && e.path) {
+      e.trailTimer += dt;
+      if (e.trailTimer >= 0.06) {
+        e.trailTimer = 0;
+        e.trail.unshift({ x: e.x, y: e.y });
+        if (e.trail.length > 6) e.trail.pop();
+      }
+    } else if ((e.kind === 'conveyor' || e.kind === 'conveyorCannon' || e.kind === 'cannon') && e.path) {
       const a = e.path[e.pathSeg];
       const b = e.path[(e.pathSeg + 1) % e.path.length];
       const segLen = Math.max(0.01, Math.hypot(b.x - a.x, b.y - a.y));
@@ -224,7 +230,7 @@ export function findBeamCollision(seg, enemies, projectiles) {
     }
     const d = distPointToSegment(e.x, e.y, ax, ay, bx, by);
     if (d.dist <= e.radius + 0.006) return { x: d.x, y: d.y, enemy: e };
-    if (e.kind === 'snake') {
+    if (e.kind === 'snake' || e.kind === 'crawler' || e.kind === 'crawler2') {
       for (let k = 1; k < e.trail.length; k++) {
         const tp = e.trail[k];
         const td = distPointToSegment(tp.x, tp.y, ax, ay, bx, by);

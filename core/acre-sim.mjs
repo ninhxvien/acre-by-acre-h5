@@ -21,12 +21,34 @@ import { createEnemy, stepEnemiesAndProjectiles, findBeamCollision } from './ene
 
 export const GOAL_PERCENT = 0.985;
 export const REMAIN_AREA_THRESHOLD = 0.004;
-export const BEAM_EXTEND_SPEED = 0.70;
-export const BEAM_RECALL_SPEED = 1.4;
+// Video-measured relative speeds (beam crosses a 0.70-unit arena in ~1.5s; orb patrols ~0.75 edge/s)
+export const BEAM_EXTEND_SPEED = 0.48;
+export const BEAM_RECALL_SPEED = 0.82;
 export const BEAM_RELEASE_DELAY = 0.06;
-export const PATROL_SPEED = 0.32;
+export const PATROL_SPEED = 0.31;
 export const START_HEARTS = 3;
 export const RECOVER_SEC = 0.68;
+export const WEB_RADIUS = 0.13;
+export const WEB_FACTOR = 0.48;
+
+/** HARD / VERY HARD / NIGHTMARE badge for special campaign levels (original game HUD). */
+export function classifyDifficulty(levelNumber, levelSpec) {
+  const enemies = levelSpec?.enemies || [];
+  const complexKinds = new Set(['baton', 'linkpair', 'cannon', 'conveyorCannon', 'webSpawner', 'chase', 'charger', 'bigOrbit', 'snake']);
+  // Video-only drifter kinds (Level 21 / Daily) do not contribute to campaign difficulty badges
+  const videoKinds = new Set(['spiky', 'swirl', 'pin', 's_rune']);
+  let score = 0;
+  for (const e of enemies) {
+    if (videoKinds.has(e.kind)) continue;
+    score += 1;
+    if (complexKinds.has(e.kind)) score += 1.6;
+    if ((e.speedRatio || 0) >= 0.22) score += 0.5;
+  }
+  if (levelNumber === 100 || score >= 7.0 || (levelNumber >= 45 && levelNumber % 15 === 0)) return 'NIGHTMARE';
+  if (score >= 5.0 || (levelNumber >= 30 && levelNumber % 10 === 0)) return 'VERY HARD';
+  if (score >= 3.0 || (levelNumber >= 25 && levelNumber % 5 === 0)) return 'HARD';
+  return '';
+}
 
 export function createAcreSim({
   levelNumber = 1,
@@ -45,6 +67,20 @@ export function createAcreSim({
 
   const enemies = (levelSpec?.enemies || [{ x: 0.5, y: 0.5, angle: 0.6, speedRatio: 0.08 }])
     .map((e, idx) => createEnemy(e, idx, poly));
+  // Spider-web slow zones spawned by webSpawner drifters (SlowFactorAt < 1, slows the beam tip)
+  const slowZones = [];
+  for (const e of enemies) {
+    if (e.kind === 'webSpawner') slowZones.push({ x: e.x, y: e.y, r: WEB_RADIUS, factor: WEB_FACTOR, ownerId: e.id });
+  }
+  const difficulty = levelNumber > 0 ? classifyDifficulty(levelNumber, levelSpec) : '';
+
+  function slowFactorAt(px, py) {
+    let f = 1.0;
+    for (const z of slowZones) {
+      if (Math.hypot(px - z.x, py - z.y) <= z.r) f = Math.min(f, z.factor);
+    }
+    return f;
+  }
 
   let playerS = Number.isFinite(levelSpec?.startS) ? levelSpec.startS : 0.08;
   let hearts = START_HEARTS;
@@ -95,12 +131,14 @@ export function createAcreSim({
 
   function applyHit(hit) {
     const hitEnemy = hit.enemy || null;
+    const beamOrigin = beam ? { x: beam.ox, y: beam.oy } : null;
     beam = null;
     holding = false;
     combo = 0;
     hearts = Math.max(0, hearts - 1);
     pushEvent('hit', {
       x: hit.x, y: hit.y, hearts, combo,
+      beamOx: beamOrigin?.x ?? null, beamOy: beamOrigin?.y ?? null,
       enemyKind: hitEnemy?.kind || null,
       enemyX: hitEnemy?.x ?? hit.x,
       enemyY: hitEnemy?.y ?? hit.y,
@@ -152,6 +190,9 @@ export function createAcreSim({
       if (!pointInPolygon(e.x, e.y, poly)) {
         trapped.push(cloneEnemy(e));
         enemies.splice(i, 1);
+        for (let z = slowZones.length - 1; z >= 0; z--) {
+          if (slowZones[z].ownerId === e.id) slowZones.splice(z, 1);
+        }
       }
     }
     for (let i = projectiles.length - 1; i >= 0; i--) {
@@ -185,6 +226,7 @@ export function createAcreSim({
     const finalTrapped = [];
     for (const e of enemies) finalTrapped.push(cloneEnemy(e));
     enemies.length = 0;
+    slowZones.length = 0;
     projectiles.length = 0;
     if (finalTrapped.length) pushEvent('trapped', { list: finalTrapped });
     phase = 'win';
@@ -218,12 +260,14 @@ export function createAcreSim({
       return;
     }
     if (phase === 'beam' && beam) {
+      const tipSeg = getBeamEndpoints();
+      const slow = tipSeg ? slowFactorAt(tipSeg.bx, tipSeg.by) : 1;
       if (beam.state === 'extend') {
         if (!holding) {
           beam.state = 'delay';
           beam.delayLeft = BEAM_RELEASE_DELAY;
         } else {
-          beam.progress += (BEAM_EXTEND_SPEED * dt) / Math.max(0.02, beam.dist);
+          beam.progress += (BEAM_EXTEND_SPEED * slow * dt) / Math.max(0.02, beam.dist);
           if (beam.progress >= 1) {
             beam.progress = 1;
             const hitAtEdge = findBeamCollision(getBeamEndpoints(), enemies, projectiles);
@@ -237,7 +281,7 @@ export function createAcreSim({
         if (holding) beam.state = 'extend';
         else if (beam.delayLeft <= 0) beam.state = 'recall';
       } else if (beam.state === 'recall') {
-        beam.progress -= (BEAM_RECALL_SPEED * dt) / Math.max(0.02, beam.dist);
+        beam.progress -= (BEAM_RECALL_SPEED * slow * dt) / Math.max(0.02, beam.dist);
         if (beam.progress <= 0) {
           beam = null;
           phase = 'patrol';
@@ -260,7 +304,7 @@ export function createAcreSim({
       goalPercent, remainAreaThreshold, poly, capturedPolys,
       player: sampleBoundary(bIndex, playerS),
       beam: beam ? { ...beam, seg: getBeamEndpoints() } : null,
-      enemies, projectiles,
+      enemies, projectiles, slowZones, difficulty,
       winReason, loseReason, time,
     };
   }

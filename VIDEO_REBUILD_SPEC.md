@@ -36,3 +36,24 @@ Các mốc bên dưới được đo trực tiếp trên frame gốc trích bằ
 6. `index.html`, `style.css`, `popups.css`, `ui-icons.mjs`, `flow-ui.mjs`, `popup-ui.mjs`, `app.mjs`: Home đúng video, Daily calendar popup, Daily intro splash, HUD mới (skip, title, hearts, progress, combo meter 3 node), Settings/No Ads/So Close/How to play/Support popups, crossfade chuyển màn.
 7. Tests: cập nhật `tests/acre-sim.test.mjs` (combo, trapped ghost, win, revive 3 tim, 100/100 smoke).
 8. QA: so sánh screenshot từng màn với frame video (Home, Daily popup, Splash, Gameplay 0%/33%/56%/hit/lose/revive/win/Level21/Settings/No Ads), 0 lỗi console, FPS ≥ 60, rồi commit + push.
+
+## 3. Đối chiếu logic gameplay (đo lại từ video ở native 30 fps)
+
+Các frame được trích lại bằng ffmpeg (native 30 fps, không qua nội suy) và đo pixel bằng Python/PIL để chốt thông số logic:
+
+| Hạng mục | Đo trên video | Code hiện tại |
+|---|---|---|
+| Tốc độ orb tuần biên | ≈179 px/s trên cạnh lục giác 241 px (Level 21, 229.6–230.0s) → 0,74 cạnh/s | `PATROL_SPEED = 0.31` (≈0,77 cạnh/s) |
+| Tốc độ tia bắn | Level 21 (233.37→234.93s): 414 px / 1,56 s ≈ 0,48 đơn vị bàn/s; nhịp đầu–giữa–cuối hơi ease | `BEAM_EXTEND_SPEED = 0.48` (1,46 s xuyên lục giác) |
+| Thu tia | Không thấy pha nhả sớm trong video; theo tài liệu gốc: nhả trễ 0,06 s, thu nhanh hơn bắn | `BEAM_RELEASE_DELAY = 0.06`, `BEAM_RECALL_SPEED = 0.82` |
+| Luật chia | 1 phía có địch → giữ phía địch; 2 phía có địch hoặc trống → chiếm mảnh nhỏ hơn | `performSplit()` (test riêng cho cả 4 ca) |
+| Ngưỡng thắng | 28.0–28.4s: thanh 93% **vẫn chơi tiếp**; nhát cắt 28.4→28.5s nhảy 93% → 100% (gộp nốt phần còn lại, địch thành ghost) | `GOAL_PERCENT = 0.985` HOẶC `REMAIN_AREA_THRESHOLD = 0.004` (hai điều kiện độc lập) |
+| Chữ khen | +30% (3%→33%) = **HUGE! + COMBO x2**; +7% (33%→40%) = chỉ **COMBO x3** (không có chữ); +36% (Level 21) = **ULTRA!** | ULTRA ≥ 0.33, HUGE ≥ 0.20, GREAT ≥ 0.14, NICE ≥ 0.10 |
+| Thanh % | Count-up ~0.4–0.5 s sau nhát cắt (8→21→29→32→33); khi thắng nhảy thẳng 100% | `displayPct` approach `dt*8.5`; thắng set 100 ngay |
+| Trúng địch | Tia đổi hồng đỏ + vòng đỏ ở orb & điểm va (~0,45 s), lóe trắng, **sau đó** mới phủ tím đỏ toàn màn + bubble rings; rớt 1 giọt, combo reset, orb nháy hồi 0,68 s | `hitFx`: tia gãy hồng 0–0,55 s, overlay + rings 0,42–1,45 s, `RECOVER_SEC = 0.68` |
+| Chuyển field Daily | 28.5s đầy 100% → đứng yên ~1,5 s → 30.0–31.6s trượt chéo (~1,5 s) | giữ 1,25 s + transition 1,35 s |
+| Revive | 106.25s: giữ nguyên 87%, hồi đủ 3 giọt, chữ REVIVE! cyan + tam giác/vòng cyan, combo reset | `revive()` giữ poly/tiến trình, hearts = 3 |
+| Địch | webSpawner có vùng nhện làm chậm tia (`SlowFactorAt`); cannon chạy ray lục giác chấm bi và bắn đạn; crawler nhiều đốt bám biên; bounce ký hiệu S; ghost nhấp nháy | Đã phục hồi slow zone + ray đứt nét + đạn pháo + đốt sâu + sprite S/ghost/web |
+| Nhãn độ khó | Level 21 & Daily trong video không có nhãn (chỉ `Level 21` / `DAILY 12-18`) | `HARD` / `VERY HARD` / `NIGHTMARE` chỉ hiện ở màn chiến dịch đặc biệt; Level 21 = trống |
+| Skip (AD) | Nút `>>|` + badge AD ở Level 21 | Skip tính màn đã qua (đánh dấu completed) rồi sang màn kế, tiến trình không lùi |
+| Streak Daily | — | Chỉ +1 lần/ngày (sửa lỗi cộng lặp khi clear lại trong ngày) |

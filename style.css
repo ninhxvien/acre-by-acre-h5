@@ -191,6 +191,21 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   opacity: 0.7; transform: scale(0.92);
 }
 
+/* Difficulty badge for special campaign levels (original game HUD) */
+.hud-diff-badge {
+  font-family: var(--font-display); font-size: 11px; letter-spacing: 0.14em;
+  text-transform: uppercase; line-height: 1; margin-top: -4px;
+  text-shadow: 0 0 8px currentColor;
+}
+.hud-diff-badge[hidden] { display: none !important; }
+.hud-diff-badge[data-diff="HARD"] { color: #ff9a4a; }
+.hud-diff-badge[data-diff="VERY HARD"] { color: #c08bff; }
+.hud-diff-badge[data-diff="NIGHTMARE"] {
+  background: linear-gradient(90deg, #ff7676, #ffe14d, #7dff8a, #5cd6ff, #c884f5, #ff9d5c);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: none; filter: drop-shadow(0 0 5px rgba(255, 120, 200, 0.45));
+}
+
 .hud-progress-wrap {
   width: min(74%, 274px); display: flex; flex-direction: column; align-items: center; gap: 6px;
   margin-top: 3px;

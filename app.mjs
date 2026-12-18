@@ -35,6 +35,7 @@ async function boot() {
   };
   const hudTitle = document.querySelector('#hud-title');
   const hudHearts = Array.from(document.querySelectorAll('#hud-hearts .droplet'));
+  const hudDiff = document.querySelector('#hud-diff');
   const hudProgressWrap = document.querySelector('#hud-progress-wrap');
   const hudFill = document.querySelector('#hud-progress-fill');
   const hudPct = document.querySelector('#hud-progress-pct');
@@ -62,6 +63,13 @@ async function boot() {
   function syncPlayHud(snap) {
     hudTitle.textContent = snap.modeType === 'levels' ? `Level ${snap.level}` : snap.label;
     hudHearts.forEach((d, i) => d.classList.toggle('off', i >= snap.hearts));
+    if (snap.difficulty) {
+      hudDiff.hidden = false;
+      hudDiff.textContent = snap.difficulty;
+      hudDiff.dataset.diff = snap.difficulty;
+    } else {
+      hudDiff.hidden = true;
+    }
 
     hudProgressWrap.classList.toggle('is-hidden', !snap.showProgress);
     if (snap.showProgress) {
@@ -281,7 +289,13 @@ async function boot() {
       audio.playSfx('coin');
       fadeSwitch(() => setScreenImmediate('home'));
     } else if (activeEntry?.modeType === 'daily') {
-      player = { ...player, lastDailyKey: calendarDayKey(), dailyStreak: (player.dailyStreak || 0) + 1 };
+      const today = calendarDayKey();
+      const firstToday = player.lastDailyKey !== today;
+      player = {
+        ...player,
+        lastDailyKey: today,
+        dailyStreak: firstToday ? (player.dailyStreak || 0) + 1 : (player.dailyStreak || 0),
+      };
       persist();
       audio.playSfx('coin');
       fadeSwitch(() => {
@@ -312,9 +326,23 @@ async function boot() {
   }
 
   skipBtn.addEventListener('click', () => {
-    if (activeEntry?.modeType !== 'levels') return;
+    const entry = activeEntry;
+    if (entry?.modeType !== 'levels') return;
     audio.playSfx('uiClick');
-    startCampaignLevel(Math.min(GAME_CONFIG.totalLevels, activeEntry.level + 1), { promo: false });
+    const lv = entry.level;
+    if (lv >= 1 && lv <= levels.length) {
+      // Rewarded-ad skip counts the level as cleared so progression stays monotonic
+      const res = completeLevel(player.progress, lv, { unlockIds: levels[lv - 1]?.unlockIds || [] });
+      player = { ...player, progress: res.progress };
+      persist();
+    }
+    const next = lv + 1;
+    if (next > GAME_CONFIG.totalLevels || next > levels.length) {
+      board.setPaused(true);
+      fadeSwitch(() => setScreenImmediate('home'));
+    } else {
+      startCampaignLevel(next, { promo: false });
+    }
   });
   hudGear.addEventListener('click', () => { audio.playSfx('uiClick'); openSettings('play'); });
 
